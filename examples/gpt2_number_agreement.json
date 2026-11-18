@@ -1,0 +1,17 @@
+{
+  "model": {
+    "name": "gpt2",
+    "hook_name": "blocks.8.hook_resid_pre",
+    "compatibility_mode": true,
+    "device": "auto"
+  },
+  "sae": {
+    "release": "gpt2-small-res-jb",
+    "id": "blocks.8.hook_resid_pre"
+  },
+  "behavior": {
+    "class": "sae_interpret.behaviors.contrastive:ContrastiveCompletion",
+    "data_path": "number_agreement.jsonl",
+    "params": {"length_normalize": false}
+  }
+}

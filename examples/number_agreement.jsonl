@@ -1,0 +1,6 @@
+{"id":"discovery_singular_1","split":"discovery","group":"singular","prompt":"The old key","preferred":" is","alternative":" are"}
+{"id":"discovery_singular_2","split":"discovery","group":"singular","prompt":"A small bird","preferred":" is","alternative":" are"}
+{"id":"discovery_plural_1","split":"discovery","group":"plural","prompt":"The old keys","preferred":" are","alternative":" is"}
+{"id":"discovery_plural_2","split":"discovery","group":"plural","prompt":"Several small birds","preferred":" are","alternative":" is"}
+{"id":"test_singular_1","split":"test","group":"singular","prompt":"The bright lantern","preferred":" is","alternative":" are"}
+{"id":"test_plural_1","split":"test","group":"plural","prompt":"Many bright lanterns","preferred":" are","alternative":" is"}
