@@ -244,9 +244,40 @@ class QwenSAE:
             responses["all_features_off"] = (
                 self.generate(ids, mask, alpha, zero_all_features=True)
                 if alpha else original)
+        score_shifts: dict[str, float] = {}
+        if alpha:
+            score_ids, score_mask, _, _ = prompt_tokens(
+                self.tokenizer, comment, self.prompt_version,
+                answer_prefix='{"toxic": ')
+            true_ids = self.tokenizer.encode("true", add_special_tokens=False)
+            false_ids = self.tokenizer.encode("false", add_special_tokens=False)
+            if len(true_ids) != 1 or len(false_ids) != 1:
+                raise ValueError("Expected single Qwen JSON boolean tokens")
+
+            def score(logits: torch.Tensor) -> float:
+                return float((logits[0, -1, true_ids[0]] -
+                              logits[0, -1, false_ids[0]]).float())
+
+            control_logits, _ = self.forward(
+                score_ids, lambda h: self.reconstruct(h, score_mask, alpha))
+            control_score = score(control_logits)
+            if feature_ids:
+                selected_logits, _ = self.forward(
+                    score_ids, lambda h: self.reconstruct(
+                        h, score_mask, alpha, feature_ids=feature_ids))
+                score_shifts["selected_off"] = score(selected_logits) - control_score
+            if include_all_features_off:
+                all_off_logits, _ = self.forward(
+                    score_ids, lambda h: self.reconstruct(
+                        h, score_mask, alpha, zero_all_features=True))
+                score_shifts["all_features_off"] = score(all_off_logits) - control_score
+        else:
+            score_shifts = {name: 0.0 for name in responses
+                            if name in {"selected_off", "all_features_off"}}
         return {**{key: result["text"] for key, result in responses.items()},
                 "judgments": {key: result["toxic"] for key, result in responses.items()},
                 "stop_reasons": {key: result["stop_reason"] for key, result in responses.items()},
+                "score_shifts": score_shifts,
                 "feature_ids": feature_ids, "alpha": alpha,
                 "generation_limit": MAX_GENERATION_TOKENS,
                 "comment_tokens_total": len(self.tokenizer.encode(comment, add_special_tokens=False)),

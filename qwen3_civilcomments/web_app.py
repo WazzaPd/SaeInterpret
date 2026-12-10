@@ -41,9 +41,15 @@ def create_app(sae_path: Path, manifest_path: Path, train_csv: Path,
                 raise ValueError("Feature map contains an invalid SAE feature")
             mapped_ids.add(feature_id)
             candidates.append({"feature_id": feature_id, "rank": candidate["rank"],
-                               "validated": candidate.get("validation_passes_rule") is True})
+                               "validated": candidate.get("validation_passes_rule"),
+                               "validation": candidate.get("validation")})
         annotations.append({"label": label, "kind": row["kind"],
-                            "status": row["status"], "candidates": candidates})
+                            "status": row["status"], "candidates": candidates,
+                            "tau": row.get("tau", manifest.get("tau", 0.9)),
+                            "label_threshold": row.get(
+                                "label_threshold", manifest.get("label_threshold", 0.5)),
+                            "validation_positives": row.get(
+                                "validation_available", {}).get("present")})
     ensure_index(index_path, {"train": train_csv, "public": public_csv})
     comment_counts = counts(index_path)
     service: QwenSAE | None = None
@@ -79,6 +85,8 @@ def create_app(sae_path: Path, manifest_path: Path, train_csv: Path,
     @app.get("/api/meta")
     def meta() -> Any:
         return jsonify({"model": sae_manifest["model_name"],
+                        "tau": manifest.get("tau", 0.9),
+                        "label_threshold": manifest.get("label_threshold", 0.5),
                         "annotations": annotations, "counts": comment_counts})
 
     @app.get("/api/comments")

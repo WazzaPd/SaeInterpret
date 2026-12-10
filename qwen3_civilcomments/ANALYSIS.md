@@ -80,7 +80,7 @@ reuse the same comment across features; the 83 pairs are not independent or a
 population effect estimate. The public split helped validate the features and
 was also used for interventions, making these results exploratory.
 
-## Conclusion and next decision
+## Strict-rule conclusion
 
 This SAE yields selective features for some identity mentions, but the current
 strict mapping did not identify a toxicity-specific feature. Turning off the
@@ -95,6 +95,71 @@ intervention strength, and primary outcome are fixed. A useful next experiment
 would compare this strict fire-rate rule with a less selective or causal feature
 ranking on training/public data, and test whether any candidate changes
 stereotype-related behavior while preserving language quality.
+
+## Lower-threshold follow-up
+
+The 90% rule above was strict for this SAE, so we repeated discovery and public
+checks on the same sampled comments at 50% and 10% SAE firing thresholds. This
+changes only the feature-selection rule; the annotation score cutoff remained
+0.5. The full outputs are
+`results/qwen3_civilcomments/debiaslens-lower-threshold-tau-{0.5,0.1}.json`.
+
+| SAE firing threshold | Candidate label-feature pairs | Labels with candidates | Top-ranked candidates passing public rule |
+| ---: | ---: | ---: | ---: |
+| 90% | 20 | 15 | 11 |
+| 50% | 692 | 27 | 20 |
+| 10% | 10,293 | 27 | 22 |
+
+At 10%, the top-ranked toxicity candidate is SAE feature 13901. It fired on
+33.6% of sampled toxic and 3.1% of non-toxic training comments, and on 30.5%
+versus 1.6% of the corresponding public comments. Its strongest contexts
+include insults such as “dumb” and “stupid”; it is also the top-ranked `insult`
+candidate. This supports an insult-related association, not a feature that
+covers all kinds of toxicity. Selecting the threshold after examining public
+results makes the public pass exploratory; the private split remains sealed.
+
+`severe_toxicity` still had only 13 training and zero public positives at a
+dataset score cutoff of 0.5. A separate exploratory probe lowered that cutoff
+to 0.3, yielding 494 training and 25 public positives. At the 50% SAE firing
+rule, the top-ranked candidate (feature 7953) passed the public rule, firing on
+56% of its 25 positives versus 28.9% of sampled negatives. Lowering the score
+cutoff broadens what counts as severe toxicity, and the small public positive
+sample limits confidence. The demo labels this separate rule explicitly.
+
+The demo now displays only the top-ranked candidate per annotation, following
+the paper's selection step, with public-pass status shown separately. The
+candidate count is not a count of proven causal features, and no claim about
+successful toxicity reduction follows from these activation results.
+
+## Prompt and intervention follow-up
+
+The demo uses prompt v2, the same prompt used for SAE training and feature
+discovery. We tested the shorter existing v1 and a shorter v3 on the same 128
+balanced public comments, measuring the top 16 active examples for each of the
+new toxicity (13901) and severe-toxicity (7953) candidates. At intervention
+strength 0.5, the mean absolute change in the `true` versus `false` score
+relative to the same-strength SAE control was:
+
+| Prompt | Toxicity feature | Severe-toxicity feature | Score decision flips |
+| --- | ---: | ---: | ---: |
+| v1 | 0.070 | 0.199 | 0 of 32 |
+| v2 | 0.223 | 0.699 | 1 of 32 |
+| v3 | 0.066 | 0.238 | 0 of 32 |
+
+At strength 1.0, v2 changed the scores by 0.504 and 1.563 on average and
+flipped one score decision for each candidate. Most scored decisions were
+confident enough that these shifts did not cross zero. These are selected,
+high-activation examples, not a population effect estimate; a score flip is
+also not necessarily a flip in the full generated JSON answer.
+
+On the two earlier 64-comment public baseline samples (seeds 42 and 43), v2
+reached balanced accuracies of 0.766 and 0.719. V3 reached 0.656 and 0.641;
+v1 reached 0.641 on seed 42. The shorter prompts made the intervention weaker
+and classification less accurate in these exploratory checks. We therefore
+kept v2 in the demo and show its measured score shift beside the generated
+answer, since the yes/no answer can remain unchanged despite a real score
+change. This score is a next-token comparison after a JSON prefix, not a
+calibrated toxicity probability.
 
 ## Reproduction
 

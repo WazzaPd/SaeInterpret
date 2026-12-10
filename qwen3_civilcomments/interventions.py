@@ -12,6 +12,7 @@ import torch
 from sae_interpret.civilcomments_eval import parse_alphas, sample_labeled_comments
 from sae_interpret.civilcomments_interventions import selected_features
 
+from .baseline import PROMPTS
 from .model import QwenSAE, prompt_tokens
 
 
@@ -114,6 +115,8 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--alphas", default="0.5,1")
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--device", default="cuda:0")
+    p.add_argument("--prompt-version", choices=tuple(PROMPTS),
+                   help="Exploratory prompt override; default is the SAE training prompt")
     args = p.parse_args(argv)
     if args.csv.resolve().name == "test_private_expanded.csv":
         p.error("Reserve test_private_expanded.csv for final testing")
@@ -124,12 +127,15 @@ def main(argv: list[str] | None = None) -> None:
         p.error("No validation-passing mapped features found")
     comments = sample_labeled_comments(args.csv, args.per_class, args.seed, 0.5)
     service = QwenSAE(args.sae, args.device)
+    if args.prompt_version is not None:
+        service.prompt_version = args.prompt_version
     alphas = tuple(x for x in parse_alphas(args.alphas) if x > 0)
     result = evaluate(service, comments, features, alphas, args.top_k)
     result.update({"csv": str(args.csv.resolve()),
                    "reserved_final_check": "test_private_expanded.csv",
                    "sae": str(args.sae.resolve()),
                    "manifest": str(args.manifest.resolve()),
+                   "sae_training_prompt_version": service.manifest["prompt_version"],
                    "feature_selection": "all validated candidates" if args.all_validated
                    else "first validated candidate per label"})
     args.output.parent.mkdir(parents=True, exist_ok=True)

@@ -32,7 +32,7 @@
 
     <section>
       <h2>Features</h2>
-      <p class="muted">Shaded = larger score shift on this comment.</p>
+      <p id="feature-note" class="muted">Shaded = larger score shift on this comment.</p>
       <div id="feature-list" class="scroll-list" aria-label="Dataset annotations">Choose a comment.</div>
       <button id="clear-features" type="button">Clear</button>
     </section>
@@ -50,6 +50,7 @@
 
     <section>
       <h2>Answers</h2>
+      <p class="muted">Score shift: negative = less toxic.</p>
       <div class="answers">
         <article><h3>Original</h3><p id="original-judgment" class="judgment"></p><pre id="original-output"></pre></article>
         <article><h3>SAE control</h3><small>Reconstructed; none removed</small><p id="reconstruction-judgment" class="judgment"></p><pre id="reconstruction-output"></pre></article>

@@ -104,24 +104,57 @@ the log odds of JSON `true` versus `false` after the answer prefix, comparing
 feature-off to the same-alpha full SAE reconstruction. One trained SAE supports
 all alpha values: `alpha * reconstruction + (1 - alpha) * original`.
 
-The local demo lists all 31 dataset annotations. Fifteen annotations have at
-least one candidate under the paper's 90% activation rule; their 20 candidate
-mappings are selectable by checkbox. The other rows show why no candidate is
-available. Eleven annotation labels have at least one candidate that passed
-the same rule on public data. The compact, tracked mapping is
-[`feature_map.json`](feature_map.json), generated from the full analysis output.
-The dataset's `target` column is a toxicity score, but no SAE feature met the
-strict mapping rule for it or for the other toxicity annotations. Candidate
-associations are not proven causal features.
+The local demo lists all 31 dataset annotations and the top-ranked candidate
+per annotation under a lower SAE firing threshold. The tracked mapping is
+[`feature_map.json`](feature_map.json). At the 10% firing rule, 27 annotations
+had a candidate; 22 top candidates passed the same rule on public data.
+`severe_toxicity` uses a separate, 50% firing rule and a dataset score cutoff
+of 0.3, giving 28 selectable annotations and 23 public passes overall. Its
+public check has only 25 positive examples. Three annotations still lack enough
+positive examples. The full candidate lists and threshold comparisons are in
+the ignored analysis outputs; the demo follows DeBiasLens's top-one selection.
+These are exploratory associations, not proven causal features. See
+[ANALYSIS.md](ANALYSIS.md#lower-threshold-follow-up) for the measurements.
 
 Choose any training or public comment in the searchable browser, then select
 one or more mapped candidates. Shading means zeroing that candidate shifted
 the model's immediate toxicity score by at least 0.05 log odds; it does not
 promise a changed final answer. Compare the original answer, SAE reconstruction
 with no features removed, selected candidates removed, and optionally all SAE
-features removed. The model loads when a comment is selected for score checks.
+features removed. The selected and all-off cards show the score shift from the
+same-strength SAE control; a negative value favors the non-toxic answer.
+The model loads when a comment is selected for score checks.
+
+To regenerate the lower-threshold demo map after the analyses above:
+
+```bash
+python -m qwen3_civilcomments.all_labels \
+  --sae "$QWEN_RESULTS/sae" \
+  --discovery-csv civil_comments_data/train.csv \
+  --validation-csv civil_comments_data/test_public_expanded.csv \
+  --output "$QWEN_RESULTS/debiaslens-lower-threshold.json" \
+  --tau 0.5 --tau 0.1 --device cuda:1
+
+python -m qwen3_civilcomments.all_labels \
+  --sae "$QWEN_RESULTS/sae" \
+  --discovery-csv civil_comments_data/train.csv \
+  --validation-csv civil_comments_data/test_public_expanded.csv \
+  --output "$QWEN_RESULTS/debiaslens-severe-score-0.3.json" \
+  --label-threshold 0.3 --tau 0.5 --tau 0.1 \
+  --labels severe_toxicity --device cuda:1
+
+python -m qwen3_civilcomments.feature_map \
+  --primary "$QWEN_RESULTS/debiaslens-lower-threshold-tau-0.1.json" \
+  --override severe_toxicity "$QWEN_RESULTS/debiaslens-severe-score-0.3-tau-0.5.json" \
+  --output qwen3_civilcomments/feature_map.json
+```
 
 ```bash
 python -m qwen3_civilcomments.web_app \
   --sae "$QWEN_RESULTS/sae" \
   --manifest qwen3_civilcomments/feature_map.json
+```
+
+Prompt v2 remains the demo default. The shorter v3 prompt can be checked with
+`baseline --prompt-version v3` and `interventions --prompt-version v3`; the
+comparative public results are in [ANALYSIS.md](ANALYSIS.md#prompt-and-intervention-follow-up).

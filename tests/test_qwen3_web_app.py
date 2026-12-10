@@ -24,10 +24,13 @@ class QwenWebAppTests(unittest.TestCase):
         self.feature_map = {
             "model": "Qwen/Qwen3-1.7B",
             "hook": "model.layers.13",
+            "tau": 0.1,
+            "label_threshold": 0.5,
             "results": {
                 "toxicity": {"kind": "toxicity_annotation", "status": "validated",
                              "candidates": []},
                 "black": {"kind": "identity_mention", "status": "validated",
+                          "tau": 0.5, "label_threshold": 0.3,
                           "candidates": [
                     {"rank": 1, "feature_id": 7, "validation_passes_rule": True},
                     {"rank": 2, "feature_id": 8, "validation_passes_rule": False},
@@ -72,9 +75,12 @@ class QwenWebAppTests(unittest.TestCase):
         with app.test_client() as client:
             data = client.get("/api/meta").get_json()
             self.assertEqual(data["model"], "Qwen/Qwen3-1.7B")
+            self.assertEqual(data["tau"], 0.1)
             self.assertEqual(data["counts"], {"train": 2, "public": 1})
             self.assertEqual(data["annotations"][0]["label"], "toxicity")
             self.assertEqual(data["annotations"][0]["candidates"], [])
+            self.assertEqual(data["annotations"][1]["tau"], 0.5)
+            self.assertEqual(data["annotations"][1]["label_threshold"], 0.3)
             self.assertEqual([(row["feature_id"], row["validated"]) for row in
                               data["annotations"][1]["candidates"]],
                              [(7, True), (8, False)])

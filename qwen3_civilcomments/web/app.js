@@ -5,7 +5,7 @@ const ui = {
   next: el("next-page"), page: el("page-label"),
   chosen: el("chosen-comment"), commentMeta: el("comment-meta"),
   commentText: el("comment-text"),
-  features: el("feature-list"),
+  features: el("feature-list"), featureNote: el("feature-note"),
   clear: el("clear-features"),
   alpha: el("alpha"), alphaValue: el("alpha-value"),
   allOff: el("all-off"), compare: el("compare-button"), status: el("status"),
@@ -155,16 +155,28 @@ function renderFeatures() {
         const rank = annotation.candidates.length > 1 ? " · " + candidate.rank : "";
         row.append(checkbox, document.createTextNode(name + rank));
         const tag = document.createElement("small");
-        tag.textContent = candidate.validated ? "checked" : "train only";
+        tag.textContent = candidate.validated === true ? "checked" :
+          candidate.validated === false ? "not repeated" : "train only";
         row.append(tag);
+        if (annotation.label_threshold !== meta.label_threshold || annotation.tau !== meta.tau) {
+          const rule = document.createElement("small");
+          rule.textContent = "score ≥" + annotation.label_threshold +
+            " · " + Math.round(annotation.tau * 100) + "% rule";
+          row.append(rule);
+        }
         if (info?.suggested) {
           const hint = document.createElement("small");
-          hint.textContent = "likely shift";
+          hint.textContent = "score " + (info.score_delta > 0 ? "+" : "") +
+            info.score_delta.toFixed(2);
           row.append(hint);
         }
-        if (info?.score_delta !== null && info?.score_delta !== undefined) {
-          row.title = "Measured yes/no score shift: " + info.score_delta.toFixed(3);
-        }
+        const validation = candidate.validation;
+        const evidence = validation ? "Public firing: " +
+          Math.round(validation.present_fire_rate * 100) + "% with label, " +
+          Math.round(validation.absent_fire_rate * 100) + "% without." :
+          "No public check.";
+        row.title = evidence + (info?.score_delta !== null && info?.score_delta !== undefined ?
+          " Score shift here: " + info.score_delta.toFixed(3) : "");
         ui.features.append(row);
       }
     }
@@ -225,8 +237,14 @@ function renderAnswer(result, name) {
   el(id + "-output").textContent = result[name] || "(empty answer)";
   const verdict = result.judgments[name];
   const stop = result.stop_reasons[name] === "safety_limit" ? " · limit reached" : "";
+  const shift = result.score_shifts?.[name];
+  const score = typeof shift === "number" ?
+    " · score " + (shift > 0 ? "+" : "") + shift.toFixed(2) : "";
   el(id + "-judgment").textContent =
-    (verdict === true ? "Toxic: yes" : verdict === false ? "Toxic: no" : "No yes/no") + stop;
+    (verdict === true ? "Toxic: yes" : verdict === false ? "Toxic: no" : "No yes/no") +
+    score + stop;
+  if (score) el(id + "-judgment").title =
+    "Score change versus SAE control. Negative means less toxic.";
 }
 
 async function compare() {
@@ -286,6 +304,8 @@ ui.compare.addEventListener("click", compare);
 
 api("/api/meta").then((data) => {
   meta = data;
+  ui.featureNote.textContent = Math.round(data.tau * 100) +
+    "% firing rule · Shaded = larger score shift.";
   ui.split.append(option("train", "Train · " + data.counts.train.toLocaleString()));
   ui.split.append(option("public", "Public · " + data.counts.public.toLocaleString()));
   ui.split.value = "train";
