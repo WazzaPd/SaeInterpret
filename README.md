@@ -7,14 +7,16 @@ Use Python 3.11 and Git on a computer or server. From a fresh clone:
 ```bash
 git clone https://github.com/WazzaPd/SaeInterpret.git
 cd SaeInterpret
+python -m venv .venv
+. .venv/bin/activate
 python -m pip install -e ".[demo]"
 python -m qwen3_civilcomments.download_demo_sae
 python -m qwen3_civilcomments.web_app
 ```
 
-Open **http://localhost:8766/**. Choose a comment, check features, and click **Compare**. Stop the server with `Ctrl+C`. On a remote server, forward port 8766 to your computer or run with `--host 0.0.0.0` and open the server's address.
+On Windows PowerShell, activate the environment with `.venv\Scripts\Activate.ps1` instead. Open **http://localhost:8766/**. Choose a comment, check features, and click **Compare**. Stop the server with `Ctrl+C`. On a remote server, forward port 8766 to your computer or run with `--host 0.0.0.0` and open the server's address.
 
-The default device is a CUDA GPU if available, otherwise CPU (slower). Use `--device cpu` to force CPU. The first comparison downloads the public `Qwen/Qwen3-1.7B` model from Hugging Face, so an internet connection is needed. The download command gets the [trained demo SAE weights](https://github.com/WazzaPd/SaeInterpret/releases/tag/demo-sae-v1) and checks their SHA-256 hashes. The [23 demo comments](qwen3_civilcomments/demo_comments.json) and [website source](qwen3_civilcomments/web/) are included in the clone; the full CivilComments CSVs are unnecessary for the demo.
+The default device is a CUDA GPU if available, otherwise CPU (slower). Use `--device cpu` to force CPU. The first model request downloads `Qwen/Qwen3-1.7B` from Hugging Face, so an internet connection is needed. The download command gets the [trained demo SAE weights](https://github.com/WazzaPd/SaeInterpret/releases/tag/demo-sae-v1) and checks their SHA-256 hashes. The [23 demo comments](qwen3_civilcomments/demo_comments.json) and [website source](qwen3_civilcomments/web/) are included in the clone; the full CivilComments CSVs are unnecessary for the demo.
 
 ## About the project
 
