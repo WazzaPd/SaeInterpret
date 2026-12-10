@@ -106,8 +106,9 @@ all alpha values: `alpha * reconstruction + (1 - alpha) * original`.
 
 The local demo lists all 20 mapped label-feature pairs, marks which 15 passed
 public validation, and accepts any feature ID from the trained 16,384-latent
-SAE. Unmapped features have no validated interpretation. No toxicity feature
-passed the mapping rule. Choose a training example or paste a comment, then
+SAE. Unmapped features have no validated interpretation. The dataset's `target`
+column is a toxicity score, but no SAE feature met the strict mapping rule for
+it. Choose a training example or paste a comment, then
 compare the original Qwen answer, the full SAE reconstruction control, and
 the selected feature turned off at the same edit strength. An optional fourth
 answer zeros every SAE feature activation; the SAE decoder bias remains.
