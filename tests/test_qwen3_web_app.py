@@ -1,9 +1,11 @@
+import csv
 import json
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from qwen3_civilcomments.comment_index import counts, ensure_index, get_comment, list_comments
 from qwen3_civilcomments.web_app import create_app
 
 
@@ -23,76 +25,107 @@ class QwenWebAppTests(unittest.TestCase):
             "model": "Qwen/Qwen3-1.7B",
             "hook": "model.layers.13",
             "results": {
-                "toxicity": {"candidates": [{"feature_id": 3, "validation_passes_rule": False}]},
-                "black": {"candidates": [
-                    {"feature_id": 4, "validation_passes_rule": False},
-                    {"feature_id": 7, "validation_passes_rule": True,
-                     "validation": {"present_fire_rate": 1.0, "absent_fire_rate": 0.02}},
-                    {"feature_id": 8, "validation_passes_rule": True,
-                     "validation": {"present_fire_rate": 0.9, "absent_fire_rate": 0.03}},
+                "toxicity": {"kind": "toxicity_annotation", "status": "validated",
+                             "candidates": []},
+                "black": {"kind": "identity_mention", "status": "validated",
+                          "candidates": [
+                    {"rank": 1, "feature_id": 7, "validation_passes_rule": True},
+                    {"rank": 2, "feature_id": 8, "validation_passes_rule": False},
                 ]},
             },
         }
         self.manifest.write_text(json.dumps(self.feature_map))
-        self.examples = root / "examples.json"
-        self.examples.write_text(json.dumps([
-            {"id": "1", "text": "Example comment", "labels": ["black"]},
-            {"id": "2", "text": "Another comment", "labels": ["toxicity"]},
-        ]))
-        self.csv = root / "unused.csv"
+        self.train = root / "train.csv"
+        self.public = root / "test_public_expanded.csv"
+        self.index = root / "comments.sqlite"
+        for path, rows, score_field in (
+            (self.train, [("1", "First comment", "0.2"),
+                          ("2", "Second\ncomment", "0.8")], "target"),
+            (self.public, [("7", "Public comment", "0.4")], "toxicity"),
+        ):
+            with path.open("w", newline="", encoding="utf-8") as stream:
+                writer = csv.DictWriter(stream, fieldnames=["id", "comment_text", score_field])
+                writer.writeheader()
+                for comment_id, text, score in rows:
+                    writer.writerow({"id": comment_id, "comment_text": text,
+                                     score_field: score})
 
-    def test_meta_exposes_all_mapped_features_with_validation_status(self):
-        app = create_app(self.sae, self.manifest, self.csv, self.examples, "cpu")
+    def app(self):
+        return create_app(self.sae, self.manifest, self.train, self.public,
+                          self.index, "cpu")
+
+    def test_index_browses_both_splits_and_handles_multiline_comments(self):
+        ensure_index(self.index, {"train": self.train, "public": self.public})
+        self.assertEqual(counts(self.index), {"train": 2, "public": 1})
+        first = list_comments(self.index, "train", limit=1)
+        second = list_comments(self.index, "train", after=first["next_after"], limit=1)
+        self.assertEqual(first["comments"][0]["id"], "1")
+        self.assertEqual(second["comments"][0]["id"], "2")
+        self.assertEqual(get_comment(self.index, second["comments"][0]["seq"])["text"],
+                         "Second\ncomment")
+        self.assertEqual(list_comments(self.index, "train", "Second")["comments"][0]["id"], "2")
+        self.assertEqual(list_comments(self.index, "public", "7")["comments"][0]["id"], "7")
+        self.assertEqual(list_comments(self.index, "public", "missing")["comments"], [])
+
+    def test_meta_and_comment_picker(self):
+        app = self.app()
         with app.test_client() as client:
-            response = client.get("/api/meta")
-            self.assertEqual(response.status_code, 200)
-            data = response.get_json()
+            data = client.get("/api/meta").get_json()
             self.assertEqual(data["model"], "Qwen/Qwen3-1.7B")
-            self.assertEqual([(row["label"], row["feature_id"], row["validated"])
-                              for row in data["features"]],
-                             [("black", 7, True), ("black", 8, True),
-                              ("black", 4, False), ("toxicity", 3, False)])
-            self.assertEqual([row["id"] for row in data["examples"]], ["1", "2"])
+            self.assertEqual(data["counts"], {"train": 2, "public": 1})
+            self.assertEqual(data["annotations"][0]["label"], "toxicity")
+            self.assertEqual(data["annotations"][0]["candidates"], [])
+            self.assertEqual([(row["feature_id"], row["validated"]) for row in
+                              data["annotations"][1]["candidates"]],
+                             [(7, True), (8, False)])
+            rows = client.get("/api/comments?split=public").get_json()["comments"]
+            self.assertEqual(rows[0]["id"], "7")
+            self.assertEqual(client.get("/api/comments/" + str(rows[0]["seq"]))
+                             .get_json()["text"], "Public comment")
+            self.assertEqual(client.get("/api/comments?split=private").status_code, 400)
             home = client.get("/").get_data(as_text=True)
-            self.assertIn("Qwen3 1.7B SAE demo", home)
-            self.assertNotIn("Qwen3 4B", home)
+            self.assertIn("Comment", home)
+            self.assertIn("Features", home)
+            self.assertNotIn("custom-feature-id", home)
 
-    def test_invalid_inputs_do_not_load_model_and_any_feature_reaches_it(self):
-        app = create_app(self.sae, self.manifest, self.csv, self.examples, "cpu")
+    def test_invalid_inputs_do_not_load_model_and_multi_feature_edit_reaches_it(self):
+        app = self.app()
+        seq = list_comments(self.index, "train")["comments"][0]["seq"]
         with patch("qwen3_civilcomments.web_app.QwenSAE") as model_class:
             model = model_class.return_value
-            model.analyze.return_value = {"feature_id": 7, "tokens": []}
-            model.compare.return_value = {"feature_id": 7, "alpha": 0.5}
+            model.feature_overview.return_value = {"features": [], "alpha": 0.5}
+            model.compare_many.return_value = {"selected_off": "answer"}
             with app.test_client() as client:
-                for feature in (-1, 16, True):
-                    response = client.post("/api/analyze",
-                                           json={"text": "Hello", "feature_id": feature})
-                    self.assertEqual(response.status_code, 400)
-                response = client.post("/api/compare",
-                                       json={"text": "Hello", "feature_id": 7, "alpha": 2})
-                self.assertEqual(response.status_code, 400)
-                response = client.post("/api/compare", json={
-                    "text": "Hello", "feature_id": 7, "alpha": 0.5,
-                    "include_all_features_off": "yes",
-                })
-                self.assertEqual(response.status_code, 400)
+                for payload in (
+                    {"seq": 0, "feature_ids": [7], "alpha": 0.5},
+                    {"seq": seq, "feature_ids": [16], "alpha": 0.5},
+                    {"seq": seq, "feature_ids": [True], "alpha": 0.5},
+                    {"seq": seq, "feature_ids": [1], "alpha": 0.5},
+                    {"seq": seq, "feature_ids": [7], "alpha": 2},
+                    {"seq": seq, "feature_ids": [7], "alpha": 0.5,
+                     "include_all_features_off": "yes"},
+                ):
+                    self.assertEqual(client.post("/api/compare", json=payload).status_code, 400)
                 model_class.assert_not_called()
-                self.assertEqual(client.post("/api/analyze",
-                                             json={"text": "Hello", "feature_id": 12}).status_code, 200)
-                self.assertEqual(client.post("/api/compare",
-                                             json={"text": "Hello", "feature_id": 12,
-                                                   "alpha": 0.5,
-                                                   "include_all_features_off": True}).status_code, 200)
+                self.assertEqual(client.post("/api/features",
+                                             json={"seq": seq, "alpha": 0.5}).status_code, 200)
+                self.assertEqual(client.post("/api/compare", json={
+                    "seq": seq, "feature_ids": [7, 8, 8], "alpha": 0.5,
+                    "include_all_features_off": True,
+                }).status_code, 200)
             model_class.assert_called_once_with(self.sae, "cpu")
-            model.analyze.assert_called_once_with("Hello", 12)
-            model.compare.assert_called_once_with(
-                "Hello", 12, 0.5, include_all_features_off=True)
+            model.feature_overview.assert_called_once_with("First comment", 0.5, [7, 8])
+            model.compare_many.assert_called_once_with(
+                "First comment", [7, 8], 0.5, include_all_features_off=True)
 
-    def test_rejects_feature_map_for_other_model(self):
+    def test_rejects_feature_map_for_other_model_and_private_source(self):
         self.feature_map["model"] = "Qwen/Qwen3-4B-Instruct-2507"
         self.manifest.write_text(json.dumps(self.feature_map))
         with self.assertRaisesRegex(ValueError, "does not match"):
-            create_app(self.sae, self.manifest, self.csv, self.examples, "cpu")
+            self.app()
+        with self.assertRaisesRegex(ValueError, "private test split"):
+            ensure_index(self.index, {"train": self.train,
+                                      "public": self.train.with_name("test_private_expanded.csv")})
 
 
 if __name__ == "__main__":

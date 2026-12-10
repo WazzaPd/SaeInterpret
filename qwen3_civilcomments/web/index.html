@@ -3,66 +3,59 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Qwen3 1.7B SAE demo</title>
-  <meta name="description" content="Explore validated identity-mention features in the trained Qwen3-1.7B CivilComments SAE.">
+  <title>Qwen SAE demo</title>
   <link rel="stylesheet" href="/static/styles.css">
   <script src="/static/app.js" defer></script>
 </head>
 <body>
   <main>
-    <header>
-      <h1>Qwen3 1.7B SAE demo</h1>
-      <p>The dataset's <code>target</code> column is a toxicity score. SAE features are learned from Qwen's activations; none met the strict toxicity-mapping rule in the public analysis. Qwen's toxicity answers are exploratory.</p>
-    </header>
+    <h1>Qwen SAE demo</h1>
 
-    <section aria-labelledby="input-title">
-      <h2 id="input-title">Try a comment</h2>
-      <div class="fields">
-        <div>
-          <label for="feature-select">Feature to inspect</label>
-          <select id="feature-select"></select>
-        </div>
-        <div>
-          <label for="example-select">Example</label>
-          <select id="example-select"></select>
-        </div>
+    <section>
+      <h2>Comment</h2>
+      <div class="toolbar">
+        <select id="split" aria-label="Comment split"></select>
+        <input id="comment-search" type="search" placeholder="Search text or comment ID" aria-label="Search comments">
+        <button id="search-button" type="button">Find</button>
       </div>
-      <p id="feature-count" class="note"></p>
-      <div id="custom-feature-row" hidden>
-        <label for="custom-feature-id">Other feature ID</label>
-        <input id="custom-feature-id" type="number" min="0" step="1" value="0">
+      <div id="comment-list" class="scroll-list" aria-label="Comments"></div>
+      <div class="pager">
+        <button id="previous-page" type="button">Previous</button>
+        <span id="page-label"></span>
+        <button id="next-page" type="button">Next</button>
       </div>
-      <p id="feature-evidence" class="note"></p>
-      <label for="comment-text">Comment</label>
-      <textarea id="comment-text" rows="5" placeholder="Paste a comment or choose an example"></textarea>
-      <div class="run-row">
-        <div class="strength">
-          <label for="alpha-slider">Edit strength <output id="alpha-value" for="alpha-slider">0.50</output></label>
-          <input id="alpha-slider" type="range" min="0" max="1" step="0.05" value="0.5">
-        </div>
-        <label class="checkbox" for="include-all-off"><input id="include-all-off" type="checkbox"> Show all features off</label>
-        <button id="run-button" type="button" disabled>Compare</button>
+      <div id="chosen-comment" hidden>
+        <p id="comment-meta" class="muted"></p>
+        <div id="comment-text" class="comment-text"></div>
       </div>
-      <p class="note">Strength 0 keeps the original model state; strength 1 applies the full SAE edit to the comment tokens.</p>
-      <p id="status" role="status" aria-live="polite">Loading feature list…</p>
     </section>
 
-    <section aria-labelledby="activation-title">
-      <h2 id="activation-title">Where this feature fires</h2>
-      <p id="activation-summary" class="note">Run a comparison to see token activations. Darker highlights mean stronger activation.</p>
-      <div id="heatmap" class="heatmap"></div>
+    <section>
+      <h2>Features</h2>
+      <p class="muted">Shaded = larger score shift on this comment.</p>
+      <div id="feature-list" class="scroll-list" aria-label="Dataset annotations">Choose a comment.</div>
+      <button id="clear-features" type="button">Clear</button>
     </section>
 
-    <section aria-labelledby="answers-title">
-      <h2 id="answers-title">Qwen's answers</h2>
-      <p class="note">Compare each edited answer with the SAE control at the same strength. Only the comment tokens are edited.</p>
+    <section>
+      <div class="toolbar controls">
+        <label class="strength" for="alpha">Strength <output id="alpha-value" for="alpha">0.50</output>
+          <input id="alpha" type="range" min="0" max="1" step="0.05" value="0.5">
+        </label>
+        <label class="check"><input id="all-off" type="checkbox"> All features off</label>
+        <button id="compare-button" type="button" disabled>Compare</button>
+      </div>
+      <p id="status" role="status" aria-live="polite">Choose a comment.</p>
+    </section>
+
+    <section>
+      <h2>Answers</h2>
       <div class="answers">
-        <article><h3>Original Qwen answer</h3><p class="note">No SAE edit.</p><p id="original-judgment" class="judgment"></p><pre id="original-output">Run a comparison to see the answer.</pre><p id="original-stop" class="note"></p></article>
-        <article><h3>SAE control</h3><p class="note">SAE reconstruction with every feature kept.</p><p id="reconstruction-judgment" class="judgment"></p><pre id="reconstruction-output">Run a comparison to see the answer.</pre><p id="reconstruction-stop" class="note"></p></article>
-        <article><h3>Selected feature off</h3><p class="note">Same SAE reconstruction with only the selected feature set to zero.</p><p id="feature-off-judgment" class="judgment"></p><pre id="feature-off-output">Run a comparison to see the answer.</pre><p id="feature-off-stop" class="note"></p></article>
-        <article id="all-features-off-card" hidden><h3>All features off</h3><p class="note">Same SAE edit with every feature activation set to zero.</p><p id="all-features-off-judgment" class="judgment"></p><pre id="all-features-off-output">Run a comparison to see the answer.</pre><p id="all-features-off-stop" class="note"></p></article>
+        <article><h3>Original</h3><p id="original-judgment" class="judgment"></p><pre id="original-output"></pre></article>
+        <article><h3>SAE control</h3><small>Reconstructed; none removed</small><p id="reconstruction-judgment" class="judgment"></p><pre id="reconstruction-output"></pre></article>
+        <article id="selected-card" hidden><h3>Selected off</h3><small>Checked features removed</small><p id="selected-off-judgment" class="judgment"></p><pre id="selected-off-output"></pre></article>
+        <article id="all-card" hidden><h3>All off</h3><small>Every SAE feature removed</small><p id="all-features-off-judgment" class="judgment"></p><pre id="all-features-off-output"></pre></article>
       </div>
-      <p id="comparison-summary" aria-live="polite"></p>
     </section>
   </main>
 </body>

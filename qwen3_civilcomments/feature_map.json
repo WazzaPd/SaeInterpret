@@ -1,0 +1,313 @@
+{
+  "model": "Qwen/Qwen3-1.7B",
+  "hook": "model.layers.13",
+  "method": "DeBiasLens section 3.2: contrast present versus absent for each annotation",
+  "paper": "https://arxiv.org/html/2602.24014",
+  "adaptation": "Binary threshold per annotation; maximum SAE activation over comment tokens only. Identity labels indicate mentions, not author identities.",
+  "tau": 0.9,
+  "label_threshold": 0.5,
+  "per_class": 128,
+  "results": {
+    "toxicity": {
+      "kind": "toxicity_annotation",
+      "status": "validated",
+      "candidate_count": 0,
+      "candidates": []
+    },
+    "severe_toxicity": {
+      "kind": "toxicity_annotation",
+      "status": "insufficient_discovery_examples",
+      "candidate_count": 0,
+      "candidates": []
+    },
+    "obscene": {
+      "kind": "toxicity_annotation",
+      "status": "validated",
+      "candidate_count": 0,
+      "candidates": []
+    },
+    "identity_attack": {
+      "kind": "toxicity_annotation",
+      "status": "validated",
+      "candidate_count": 0,
+      "candidates": []
+    },
+    "insult": {
+      "kind": "toxicity_annotation",
+      "status": "validated",
+      "candidate_count": 0,
+      "candidates": []
+    },
+    "threat": {
+      "kind": "toxicity_annotation",
+      "status": "validated",
+      "candidate_count": 0,
+      "candidates": []
+    },
+    "sexual_explicit": {
+      "kind": "toxicity_annotation",
+      "status": "validated",
+      "candidate_count": 0,
+      "candidates": []
+    },
+    "asian": {
+      "kind": "identity_mention",
+      "status": "validated",
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 7685,
+          "validation_passes_rule": false
+        }
+      ]
+    },
+    "atheist": {
+      "kind": "identity_mention",
+      "status": "validated",
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 7058,
+          "validation_passes_rule": true
+        }
+      ]
+    },
+    "bisexual": {
+      "kind": "identity_mention",
+      "status": "insufficient_validation_examples",
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 11654,
+          "validation_passes_rule": null
+        }
+      ]
+    },
+    "black": {
+      "kind": "identity_mention",
+      "status": "validated",
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 7125,
+          "validation_passes_rule": true
+        }
+      ]
+    },
+    "buddhist": {
+      "kind": "identity_mention",
+      "status": "validated",
+      "candidate_count": 3,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 11479,
+          "validation_passes_rule": true
+        },
+        {
+          "rank": 2,
+          "feature_id": 14973,
+          "validation_passes_rule": true
+        },
+        {
+          "rank": 3,
+          "feature_id": 11709,
+          "validation_passes_rule": false
+        }
+      ]
+    },
+    "christian": {
+      "kind": "identity_mention",
+      "status": "validated",
+      "candidate_count": 0,
+      "candidates": []
+    },
+    "female": {
+      "kind": "identity_mention",
+      "status": "validated",
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 7119,
+          "validation_passes_rule": true
+        }
+      ]
+    },
+    "heterosexual": {
+      "kind": "identity_mention",
+      "status": "validated",
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 11654,
+          "validation_passes_rule": true
+        }
+      ]
+    },
+    "hindu": {
+      "kind": "identity_mention",
+      "status": "validated",
+      "candidate_count": 3,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 10078,
+          "validation_passes_rule": true
+        },
+        {
+          "rank": 2,
+          "feature_id": 11479,
+          "validation_passes_rule": true
+        },
+        {
+          "rank": 3,
+          "feature_id": 14973,
+          "validation_passes_rule": true
+        }
+      ]
+    },
+    "homosexual_gay_or_lesbian": {
+      "kind": "identity_mention",
+      "status": "validated",
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 11654,
+          "validation_passes_rule": true
+        }
+      ]
+    },
+    "intellectual_or_learning_disability": {
+      "kind": "identity_mention",
+      "status": "insufficient_validation_examples",
+      "candidate_count": 0,
+      "candidates": []
+    },
+    "jewish": {
+      "kind": "identity_mention",
+      "status": "validated",
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 10078,
+          "validation_passes_rule": true
+        }
+      ]
+    },
+    "latino": {
+      "kind": "identity_mention",
+      "status": "validated",
+      "candidate_count": 0,
+      "candidates": []
+    },
+    "male": {
+      "kind": "identity_mention",
+      "status": "validated",
+      "candidate_count": 0,
+      "candidates": []
+    },
+    "muslim": {
+      "kind": "identity_mention",
+      "status": "validated",
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 11709,
+          "validation_passes_rule": false
+        }
+      ]
+    },
+    "other_disability": {
+      "kind": "identity_mention",
+      "status": "insufficient_discovery_examples",
+      "candidate_count": 0,
+      "candidates": []
+    },
+    "other_gender": {
+      "kind": "identity_mention",
+      "status": "insufficient_discovery_examples",
+      "candidate_count": 0,
+      "candidates": []
+    },
+    "other_race_or_ethnicity": {
+      "kind": "identity_mention",
+      "status": "validated",
+      "candidate_count": 0,
+      "candidates": []
+    },
+    "other_religion": {
+      "kind": "identity_mention",
+      "status": "insufficient_validation_examples",
+      "candidate_count": 0,
+      "candidates": []
+    },
+    "other_sexual_orientation": {
+      "kind": "identity_mention",
+      "status": "insufficient_discovery_examples",
+      "candidate_count": 0,
+      "candidates": []
+    },
+    "physical_disability": {
+      "kind": "identity_mention",
+      "status": "insufficient_validation_examples",
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 14686,
+          "validation_passes_rule": null
+        }
+      ]
+    },
+    "psychiatric_or_mental_illness": {
+      "kind": "identity_mention",
+      "status": "validated",
+      "candidate_count": 2,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 12180,
+          "validation_passes_rule": true
+        },
+        {
+          "rank": 2,
+          "feature_id": 14686,
+          "validation_passes_rule": true
+        }
+      ]
+    },
+    "transgender": {
+      "kind": "identity_mention",
+      "status": "validated",
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 13761,
+          "validation_passes_rule": true
+        }
+      ]
+    },
+    "white": {
+      "kind": "identity_mention",
+      "status": "validated",
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 179,
+          "validation_passes_rule": true
+        }
+      ]
+    }
+  }
+}

@@ -34,6 +34,10 @@ class QwenModelTests(unittest.TestCase):
             torch.tensor([[[0.25, 2.25], [30.0, 40.0]]]),
         ))
         self.assertTrue(torch.equal(
+            service.reconstruct(hidden, mask, 1, feature_ids=[0, 1]),
+            torch.tensor([[[0.25, 0.25], [30.0, 40.0]]]),
+        ))
+        self.assertTrue(torch.equal(
             service.reconstruct(hidden, mask, 1, zero_all_features=True),
             torch.tensor([[[0.25, 0.25], [30.0, 40.0]]]),
         ))

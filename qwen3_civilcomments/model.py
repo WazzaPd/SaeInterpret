@@ -106,18 +106,20 @@ class QwenSAE:
 
     def reconstruct(self, hidden: torch.Tensor, mask: list[bool], alpha: float,
                     feature_id: int | None = None,
-                    zero_all_features: bool = False) -> torch.Tensor:
+                    zero_all_features: bool = False,
+                    feature_ids: list[int] | None = None) -> torch.Tensor:
         if alpha == 0 or hidden.shape[1] != len(mask):
             return hidden
         selected = hidden[:, mask, :]
         z = self.sae.encode(selected.to(self.sae_dtype))
         if zero_all_features:
             z = torch.zeros_like(z)
-        elif feature_id is not None:
-            if not 0 <= feature_id < self.sae.cfg.d_sae:
+        elif feature_id is not None or feature_ids:
+            selected_ids = ([feature_id] if feature_id is not None else []) + (feature_ids or [])
+            if any(not 0 <= index < self.sae.cfg.d_sae for index in selected_ids):
                 raise ValueError("Feature ID is outside this Qwen SAE")
             z = z.clone()
-            z[..., feature_id] = 0
+            z[..., selected_ids] = 0
         decoded = self.sae.decode(z)
         changed = selected + alpha * (decoded.to(selected.dtype) - selected)
         output = hidden.clone()
@@ -127,11 +129,13 @@ class QwenSAE:
     @torch.inference_mode()
     def generate(self, ids: list[int], mask: list[bool], alpha: float = 0,
                  feature_id: int | None = None,
-                 zero_all_features: bool = False) -> dict[str, Any]:
+                 zero_all_features: bool = False,
+                 feature_ids: list[int] | None = None) -> dict[str, Any]:
         tokens = torch.tensor([ids], dtype=torch.long, device=self.device)
         def edit(hidden: torch.Tensor) -> torch.Tensor:
             return self.reconstruct(hidden, mask, alpha, feature_id,
-                                    zero_all_features=zero_all_features)
+                                    zero_all_features=zero_all_features,
+                                    feature_ids=feature_ids)
         with self.hook(edit):
             generated = self.model.generate(
                 input_ids=tokens, do_sample=False,
@@ -175,6 +179,80 @@ class QwenSAE:
                 "max_activation": max((r["activation"] for r in rows), default=0),
                 "firing_tokens": sum(r["activation"] > 0 for r in rows),
                 "tokens": rows}
+
+    @torch.inference_mode()
+    def feature_overview(self, comment: str, alpha: float,
+                         feature_ids: list[int]) -> dict[str, Any]:
+        """Measure only the discovered candidates on one comment."""
+        if not 0 <= alpha <= 1:
+            raise ValueError("Alpha must be between 0 and 1")
+        if any(not 0 <= index < self.sae.cfg.d_sae for index in feature_ids):
+            raise ValueError("Feature ID is outside this Qwen SAE")
+        ids, mask, _, _ = prompt_tokens(
+            self.tokenizer, comment, self.prompt_version,
+            answer_prefix='{"toxic": ')
+        _, hidden = self.forward(ids)
+        z = self.sae.encode(hidden[:, mask, :].to(self.sae_dtype))[0].float()
+        peak = z.amax(dim=0)
+        active_ids = [index for index in feature_ids if float(peak[index]) > 0]
+        effects: dict[int, float] = {}
+        if active_ids and alpha > 0:
+            true_ids = self.tokenizer.encode("true", add_special_tokens=False)
+            false_ids = self.tokenizer.encode("false", add_special_tokens=False)
+            if len(true_ids) != 1 or len(false_ids) != 1:
+                raise ValueError("Expected single Qwen JSON boolean tokens")
+
+            def score(logits: torch.Tensor) -> float:
+                return float((logits[0, -1, true_ids[0]] -
+                              logits[0, -1, false_ids[0]]).float())
+
+            control_logits, _ = self.forward(
+                ids, lambda h: self.reconstruct(h, mask, alpha))
+            control = score(control_logits)
+            for index in active_ids:
+                edited_logits, _ = self.forward(
+                    ids, lambda h, feature=index: self.reconstruct(
+                        h, mask, alpha, feature_id=feature))
+                effects[index] = score(edited_logits) - control
+        suggested = {index for index, effect in effects.items()
+                     if abs(effect) >= 0.05}
+        return {"features": [{"feature_id": index,
+                              "peak_activation": float(peak[index]),
+                              "score_delta": effects.get(index),
+                              "suggested": index in suggested}
+                             for index in feature_ids],
+                "alpha": alpha, "tested_features": len(effects)}
+
+    def compare_many(self, comment: str, feature_ids: list[int], alpha: float,
+                     include_all_features_off: bool = False) -> dict[str, Any]:
+        if not 0 <= alpha <= 1:
+            raise ValueError("Alpha must be between 0 and 1")
+        if any(not 0 <= index < self.sae.cfg.d_sae for index in feature_ids):
+            raise ValueError("Feature ID is outside this Qwen SAE")
+        if not feature_ids and not include_all_features_off:
+            raise ValueError("Choose features to turn off")
+        ids, mask, _, rendered = prompt_tokens(
+            self.tokenizer, comment, self.prompt_version)
+        original = self.generate(ids, mask)
+        reconstruction = self.generate(ids, mask, alpha) if alpha else original
+        responses = {"original": original, "reconstruction": reconstruction}
+        if feature_ids:
+            responses["selected_off"] = (
+                self.generate(ids, mask, alpha, feature_ids=feature_ids)
+                if alpha else original)
+        if include_all_features_off:
+            responses["all_features_off"] = (
+                self.generate(ids, mask, alpha, zero_all_features=True)
+                if alpha else original)
+        return {**{key: result["text"] for key, result in responses.items()},
+                "judgments": {key: result["toxic"] for key, result in responses.items()},
+                "stop_reasons": {key: result["stop_reason"] for key, result in responses.items()},
+                "feature_ids": feature_ids, "alpha": alpha,
+                "generation_limit": MAX_GENERATION_TOKENS,
+                "comment_tokens_total": len(self.tokenizer.encode(comment, add_special_tokens=False)),
+                "comment_tokens_used": sum(mask),
+                "prompt_truncated": sum(mask) < len(self.tokenizer.encode(comment, add_special_tokens=False)),
+                "generation_prompt": rendered}
 
     def compare(self, comment: str, feature_id: int, alpha: float,
                 include_all_features_off: bool = False) -> dict[str, Any]:

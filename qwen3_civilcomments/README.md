@@ -104,18 +104,24 @@ the log odds of JSON `true` versus `false` after the answer prefix, comparing
 feature-off to the same-alpha full SAE reconstruction. One trained SAE supports
 all alpha values: `alpha * reconstruction + (1 - alpha) * original`.
 
-The local demo lists all 20 mapped label-feature pairs, marks which 15 passed
-public validation, and accepts any feature ID from the trained 16,384-latent
-SAE. Unmapped features have no validated interpretation. The dataset's `target`
-column is a toxicity score, but no SAE feature met the strict mapping rule for
-it. Choose a training example or paste a comment, then
-compare the original Qwen answer, the full SAE reconstruction control, and
-the selected feature turned off at the same edit strength. An optional fourth
-answer zeros every SAE feature activation; the SAE decoder bias remains.
-Token highlights show where the selected feature fires. The model loads only
-when you click **Compare**; close the app when finished.
+The local demo lists all 31 dataset annotations. Fifteen annotations have at
+least one candidate under the paper's 90% activation rule; their 20 candidate
+mappings are selectable by checkbox. The other rows show why no candidate is
+available. Eleven annotation labels have at least one candidate that passed
+the same rule on public data. The compact, tracked mapping is
+[`feature_map.json`](feature_map.json), generated from the full analysis output.
+The dataset's `target` column is a toxicity score, but no SAE feature met the
+strict mapping rule for it or for the other toxicity annotations. Candidate
+associations are not proven causal features.
+
+Choose any training or public comment in the searchable browser, then select
+one or more mapped candidates. Shading means zeroing that candidate shifted
+the model's immediate toxicity score by at least 0.05 log odds; it does not
+promise a changed final answer. Compare the original answer, SAE reconstruction
+with no features removed, selected candidates removed, and optionally all SAE
+features removed. The model loads when a comment is selected for score checks.
 
 ```bash
 python -m qwen3_civilcomments.web_app \
   --sae "$QWEN_RESULTS/sae" \
-  --manifest "$QWEN_RESULTS/debiaslens-all-labels.json"
+  --manifest qwen3_civilcomments/feature_map.json
