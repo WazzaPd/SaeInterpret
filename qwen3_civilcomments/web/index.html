@@ -15,19 +15,21 @@
       <h2>Comment</h2>
       <p class="muted">Verified toxic → non-toxic examples. Working feature and strength preselected.</p>
       <div class="toolbar">
-        <select id="split" aria-label="Comment split"></select>
         <input id="comment-search" type="search" placeholder="Search text or comment ID" aria-label="Search comments">
         <button id="search-button" type="button">Find</button>
       </div>
       <div id="comment-list" class="scroll-list" aria-label="Comments"></div>
-      <div class="pager">
+      <div id="comment-pager" class="pager" hidden>
         <button id="previous-page" type="button">Previous</button>
         <span id="page-label"></span>
         <button id="next-page" type="button">Next</button>
       </div>
       <div id="chosen-comment" hidden>
         <p id="comment-meta" class="muted"></p>
-        <div id="comment-text" class="comment-text"></div>
+        <div id="comment-text" class="comment-text" aria-label="Comment feature activation heatmap"></div>
+        <div id="heatmap-key" class="heatmap-key muted" hidden>
+          <span>Low</span><span class="gradient-key" aria-hidden="true"></span><span>High activation</span>
+        </div>
       </div>
     </section>
 

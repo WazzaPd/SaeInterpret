@@ -33,6 +33,8 @@ button:disabled { opacity: .5; cursor: default; }
 .muted, small { color: #666; font-size: .85rem; }
 #comment-meta { margin: 12px 0 6px; }
 .comment-text { white-space: pre-wrap; overflow-wrap: anywhere; padding: 12px; border: 1px solid #ddd; border-radius: 4px; max-height: 300px; overflow-y: auto; }
+.heatmap-key { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.gradient-key { width: 64px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #fff, #ff7650); border: 1px solid #ddd; }
 .strength { min-width: 220px; flex: 1; }
 .strength output { float: right; }
 .strength input { display: block; width: 100%; margin-top: 8px; accent-color: #365d88; }

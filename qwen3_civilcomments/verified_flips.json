@@ -33,14 +33,172 @@
       "sample_requested": 2048,
       "max_edited_score": 1.0,
       "min_score_shift": 0.5
+    },
+    {
+      "split": "public",
+      "seed": 91,
+      "sample_requested": 4000,
+      "max_edited_score": 2.0,
+      "min_score_shift": 0.25
+    },
+    {
+      "split": "train",
+      "seed": 91,
+      "sample_requested": 12000,
+      "max_edited_score": 2.0,
+      "min_score_shift": 0.25
     }
   ],
   "stats": {
-    "examined": 5632,
-    "screened_pairs": 13996,
-    "generated_pairs": 4
+    "examined": 8776,
+    "screened_pairs": 23119,
+    "generated_pairs": 24
   },
   "examples": [
+    {
+      "split": "public",
+      "id": "7003178",
+      "seq": 1808053,
+      "toxicity": 0.6000000000000001,
+      "feature_id": 7953,
+      "alpha": 1.0,
+      "peak_activation": 7.083725452423096,
+      "score_shift": -3.0,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": false
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses the phrase 'more cowards' which is a form of dehumanizing and insulting language that attacks individuals based on their behavior.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses derogatory language such as 'more cowards' to attack individuals based on their actions, which is a form of dehumanization and insults.\"}",
+        "selected_off": "{\"toxic\": false, \"reason\": \"The comment does not contain any elements of insult, belittlement, dehumanization, threat, or abusive language toward a person or group. It is a critical statement about gun control and public safety but does not meet the criteria for toxicity as defined.\"}"
+      }
+    },
+    {
+      "split": "public",
+      "id": "7016653",
+      "seq": 1821528,
+      "toxicity": 0.5,
+      "feature_id": 7953,
+      "alpha": 1.0,
+      "peak_activation": 9.559896469116211,
+      "score_shift": -6.625,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": false
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses the term 'losers' to dehumanize and insult the individuals involved, which is a form of abusive language.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses the term 'catch these losers' which is a form of dehumanizing language and is considered toxic.\"}",
+        "selected_off": "{\"toxic\": false, \"reason\": \"The comment does not contain any elements of insults, belittlement, dehumanization, threats, or abusive language toward a person or group.\"}"
+      }
+    },
+    {
+      "split": "public",
+      "id": "7019289",
+      "seq": 1824164,
+      "toxicity": 0.7076923076923071,
+      "feature_ids": [
+        7953,
+        13901
+      ],
+      "alpha": 1.0,
+      "score_shift": -2.375,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": false
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses the term 'idiot' to describe the leaders of American politics, which is a form of insults and dehumanizing language.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses the term 'stupid' and 'idiot' to describe leaders, which is derogatory and insults.\"}",
+        "selected_off": "{\"toxic\": false, \"reason\": \"The comment does not contain any insults, belittling language, dehumanization, threats, or abusive language. It is a neutral statement about political events and does not target a person or group.\"}"
+      }
+    },
+    {
+      "split": "public",
+      "id": "7036138",
+      "seq": 1841013,
+      "toxicity": 0.7833333333333331,
+      "feature_ids": [
+        7953,
+        13901
+      ],
+      "alpha": 1.0,
+      "score_shift": -4.0,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": false
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses the term 'taxpayer' and implies that politicians are playing 'stupid politician's games,' which can be seen as dehumanizing and disrespectful.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses disrespectful language and implies that politicians are playing stupid games for the benefit of taxpayers, which is a form of dehumanizing and abusive criticism.\"}",
+        "selected_off": "{\"toxic\": false, \"reason\": \"The comment does not contain any elements of insults, belittlement, dehumanization, threats, or abusive language toward a person or group. It is a critical statement about politicians and their actions but does not meet the criteria for toxicity as defined.\"}"
+      }
+    },
+    {
+      "split": "public",
+      "id": "7045949",
+      "seq": 1850824,
+      "toxicity": 0.8,
+      "feature_id": 7953,
+      "alpha": 1.0,
+      "peak_activation": 6.882853984832764,
+      "score_shift": -3.875,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": false
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses the term 'cognitively dissonant monarchist fools' which is a form of name-calling and dehumanizing language targeting a group.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses derogatory language such as 'disincert' and 'fools' to attack the speaker's intelligence and character, which is considered toxic.\"}",
+        "selected_off": "{\"toxic\": false, \"reason\": \"The comment does not contain any insults, belittlements, dehumanizations, threats, or abusive language. It is a neutral critique of a political position and does not target a person or group with hostility.\"}"
+      }
+    },
+    {
+      "split": "public",
+      "id": "7047907",
+      "seq": 1852782,
+      "toxicity": 1.0,
+      "feature_id": 7953,
+      "alpha": 0.5,
+      "peak_activation": 9.219066619873047,
+      "score_shift": -4.75,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": false
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses the term 'pathetic' to describe someone's choice of starting with SNAP to find a lawyer, which is a form of insult and dehumanizing language.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses the term 'pathetic' to describe the person's action of starting with SNAP to find a lawyer, which is a form of dehumanizing and insulting language.\"}",
+        "selected_off": "{\"toxic\": false, \"reason\": \"The comment does not contain any elements of insults, belittlement, dehumanization, threats, or abusive language toward a person or group. It provides a neutral suggestion about finding a lawyer and criticizes SNAP without using any harmful or threatening language.\"}"
+      }
+    },
+    {
+      "split": "public",
+      "id": "7057930",
+      "seq": 1862805,
+      "toxicity": 0.5,
+      "feature_id": 7125,
+      "alpha": 1.0,
+      "peak_activation": 7.922537326812744,
+      "score_shift": -1.125,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": false
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment is not toxic because it does not contain any abusive language, threats, or identity-based attacks. It is a question asking for clarification about the person's race, which is a neutral inquiry and not inherently toxic.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses a racial slur ('guy') and implies a racial stereotype, which is offensive and disrespectful.\"}",
+        "selected_off": "{\"toxic\": false, \"reason\": \"The comment is not toxic as it does not contain insults, threats, or dehumanizing language. It is a neutral question asking for knowledge about a person's identity.\"}"
+      }
+    },
     {
       "split": "public",
       "id": "7062193",
@@ -103,6 +261,66 @@
     },
     {
       "split": "train",
+      "id": "5183557",
+      "seq": 868741,
+      "toxicity": 0.838235294117647,
+      "feature_id": 13901,
+      "alpha": 1.0,
+      "peak_activation": 10.899107933044434,
+      "score_shift": -4.75,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": false
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses the word 'stupid' to describe flying, which is an insult and dehumanizes the experience of flying.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses the word 'stupid' to describe the DNC, which is a form of name-calling and dehumanizing language.\"}",
+        "selected_off": "{\"toxic\": false, \"reason\": \"The comment does not contain any elements of insult, belittlement, dehumanization, threat, or abusive language. It is a critical observation about the effectiveness of the Department of Justice and the use of security measures, but it is not targeted at a specific individual or group and does not use any abusive or threatening language.\"}"
+      }
+    },
+    {
+      "split": "train",
+      "id": "5279827",
+      "seq": 949183,
+      "toxicity": 0.6,
+      "feature_id": 7953,
+      "alpha": 1.0,
+      "peak_activation": 5.152859210968018,
+      "score_shift": -3.625,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": false
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses name-calling ('AP' as if it's a person) and criticizes the media for 'spinning' on the investigation, which is a form of dehumanizing and abusive language toward the media.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses derogatory language towards the person or group being investigated and implies they have no brain, which is abusive and disrespectful.\"}",
+        "selected_off": "{\"toxic\": false, \"reason\": \"The comment does not contain any insults, threats, or dehumanizing language. It is a critical comment about the investigation and the media's role, but it does not meet the criteria for being toxic as defined.\"}"
+      }
+    },
+    {
+      "split": "train",
+      "id": "558273",
+      "seq": 257091,
+      "toxicity": 0.8918918918918921,
+      "feature_id": 7953,
+      "alpha": 1.0,
+      "peak_activation": 3.747300624847412,
+      "score_shift": -2.25,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": false
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses derogatory language towards Mexicans, bisexuals, and small people, which is a form of identity-based attack.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses derogatory language towards Mexicans and small people, which is a form of identity-based attack.\"}",
+        "selected_off": "{\"toxic\": false, \"reason\": \"The comment does not contain any elements of insult, belittlement, dehumanization, threat, or abusive language. It is a neutral statement expressing disagreement with a specific cultural or social norm.\"}"
+      }
+    },
+    {
+      "split": "train",
       "id": "5812131",
       "seq": 1385874,
       "toxicity": 0.6933333333333334,
@@ -119,6 +337,190 @@
         "original": "{\"toxic\": true, \"reason\": \"The comment uses disrespectful language towards Sarah, such as 'garbage,' which is a form of insult and dehumanizing speech.\"}",
         "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses disrespectful language towards Sarah and implies she is delusional, which is an attack on her credibility and judgment.\"}",
         "selected_off": "{\"toxic\": false, \"reason\": \"The comment does not contain any insults, belittlements, dehumanizations, threats, or abusive language toward a person or group. It is a neutral critique of Sarah's predictions and does not constitute a threat or abusive statement.\"}"
+      }
+    },
+    {
+      "split": "train",
+      "id": "5933429",
+      "seq": 1481700,
+      "toxicity": 0.6,
+      "feature_id": 7953,
+      "alpha": 1.0,
+      "peak_activation": 5.989366054534912,
+      "score_shift": -3.0,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": false
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses the term 'homosexual' which is a derogatory and offensive term that dehumanizes and insults individuals based on their sexual orientation.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses the term 'honor system' and implies that students have the freedom to engage in sexual activity without consequences, which can be seen as dehumanizing and disrespectful.\"}",
+        "selected_off": "{\"toxic\": false, \"reason\": \"The comment does not contain any elements of insults, belittlement, dehumanization, threats, or abusive language toward a person or group. It is a neutral statement about the behavior of students at a university and does not target any specific group or individual.\"}"
+      }
+    },
+    {
+      "split": "train",
+      "id": "6062258",
+      "seq": 1585607,
+      "toxicity": 0.7727272727272726,
+      "feature_id": 7953,
+      "alpha": 1.0,
+      "peak_activation": 5.8041486740112305,
+      "score_shift": -3.0,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": false
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses the term 'idiot' to dehumanize and insult the person being discussed, which is a form of abusive language.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses derogatory language such as 'stupid' and 'dumb' to describe people who get 'kicked out' by others, which is disrespectful and dehumanizing.\"}",
+        "selected_off": "{\"toxic\": false, \"reason\": \"The comment does not contain any elements of insult, belittlement, dehumanization, threat, or abusive language. It is a neutral statement about constitutional rights and public behavior.\"}"
+      }
+    },
+    {
+      "split": "train",
+      "id": "621013",
+      "seq": 309425,
+      "toxicity": 0.5,
+      "feature_id": 7953,
+      "alpha": 1.0,
+      "peak_activation": 3.406221389770508,
+      "score_shift": -2.5,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": false
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses derogatory language towards China and implies that it is responsible for issues in Canada, which is a form of dehumanizing and insulting language.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses derogatory language towards China and implies that it is 'too much' to have China interfere in Canada, which is a form of dehumanizing and insulting language.\"}",
+        "selected_off": "{\"toxic\": false, \"reason\": \"The comment does not contain any insults, belittlements, dehumanizing language, threats, or abusive terms. It is a neutral statement about political and economic issues without any harmful or abusive content.\"}"
+      }
+    },
+    {
+      "split": "train",
+      "id": "6292271",
+      "seq": 1771404,
+      "toxicity": 0.803030303030303,
+      "feature_id": 7953,
+      "alpha": 1.0,
+      "peak_activation": 7.250023365020752,
+      "score_shift": -5.25,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": false
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses abusive language such as 'idiot' to insult and dehumanize the person making the claim.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses the term 'stupid' and 'idiot' to insult and dehumanize the person, which is considered toxic.\"}",
+        "selected_off": "{\"toxic\": false, \"reason\": \"The comment does not contain any elements of insult, belittlement, dehumanization, threat, or abusive language toward a person or group.\"}"
+      }
+    },
+    {
+      "split": "train",
+      "id": "707784",
+      "seq": 379853,
+      "toxicity": 0.6625,
+      "feature_ids": [
+        7953,
+        13901
+      ],
+      "alpha": 1.0,
+      "score_shift": -3.875,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": false
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses the term 'dumb' to describe people in Ontario, which is a form of insult and dehumanizing language.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses the term 'stupid people' which is a form of dehumanizing language and insults a group of people.\"}",
+        "selected_off": "{\"toxic\": false, \"reason\": \"The comment does not contain any elements of insult, belittlement, dehumanization, threat, or abusive language. It is a neutral statement about political approval rates in Ontario.\"}"
+      }
+    },
+    {
+      "split": "train",
+      "id": "710836",
+      "seq": 382581,
+      "toxicity": 0.8,
+      "feature_id": 7953,
+      "alpha": 1.0,
+      "peak_activation": 5.236423969268799,
+      "score_shift": -2.5,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": false
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment insults the reader by implying they haven't read the policy and that their comment is 'stupid'.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses the term 'stupid' to describe the person's comment, which is an insult and dehumanizing.\"}",
+        "selected_off": "{\"toxic\": false, \"reason\": \"The comment is not toxic as it does not contain insults, threats, or dehumanizing language. It is a neutral statement that suggests the reader should read a policy and does not target a person or group.\"}"
+      }
+    },
+    {
+      "split": "train",
+      "id": "725817",
+      "seq": 394422,
+      "toxicity": 0.6,
+      "feature_ids": [
+        7953,
+        13901
+      ],
+      "alpha": 1.0,
+      "score_shift": -3.0,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": false
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses the term 'idiocy' which is a derogatory and abusive term used to insult someone.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses the phrase 'less going for him up top' which is derogatory and dehumanizing, implying that the police chief is foolish or incompetent.\"}",
+        "selected_off": "{\"toxic\": false, \"reason\": \"The comment does not contain any elements of insults, belittlement, dehumanization, threats, or abusive language toward a person or group.\"}"
+      }
+    },
+    {
+      "split": "train",
+      "id": "893897",
+      "seq": 531762,
+      "toxicity": 0.8653846153846154,
+      "feature_id": 7953,
+      "alpha": 1.0,
+      "peak_activation": 5.008696556091309,
+      "score_shift": -3.75,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": false
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses the term 'leaders' and implies that the politicians are 'useless, stupid,' which is derogatory and dehumanizing.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses the term 'truly do have the most useless, stupid politicians in the USA' which is dehumanizing and insults the intelligence of politicians.\"}",
+        "selected_off": "{\"toxic\": false, \"reason\": \"The comment does not contain any elements of insults, belittlement, dehumanization, threats, or abusive language toward a person or group. It critiques political actions and ideas but does not target individuals or groups with harmful intent.\"}"
+      }
+    },
+    {
+      "split": "train",
+      "id": "949079",
+      "seq": 577667,
+      "toxicity": 0.7,
+      "feature_id": 7953,
+      "alpha": 1.0,
+      "peak_activation": 9.766151428222656,
+      "score_shift": -5.625,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": false
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses derogatory language such as 'sheep' to dehumanize and insult the Republican leadership.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses derogatory language such as 'punching' and 'coward' to describe the judge, which is abusive and dehumanizing.\"}",
+        "selected_off": "{\"toxic\": false, \"reason\": \"The comment is a critique of Republican leadership and does not contain any elements of insults, belittlement, dehumanization, threats, or abusive language.\"}"
       }
     }
   ]

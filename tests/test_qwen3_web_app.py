@@ -86,6 +86,8 @@ class QwenWebAppTests(unittest.TestCase):
         self.assertEqual(list_comments(self.index, "train", "Second")["comments"][0]["id"], "2")
         self.assertEqual(list_comments(self.index, "public", "7")["comments"][0]["id"], "7")
         self.assertEqual(list_comments(self.index, "public", "missing")["comments"], [])
+        combined = list_comments(self.index, "all", allowed_seqs={2, 3})
+        self.assertEqual([row["id"] for row in combined["comments"]], ["2", "7"])
 
     def test_meta_and_comment_picker(self):
         app = self.app()
@@ -104,6 +106,9 @@ class QwenWebAppTests(unittest.TestCase):
                              [(7, True), (8, False)])
             rows = client.get("/api/comments?split=public").get_json()["comments"]
             self.assertEqual(rows[0]["id"], "7")
+            self.assertEqual([row["id"] for row in
+                              client.get("/api/comments").get_json()["comments"]],
+                             ["2", "7"])
             self.assertEqual(client.get("/api/comments?split=train").get_json()
                              ["comments"][0]["id"], "2")
             self.assertEqual(client.get("/api/comments?split=train&q=1")
@@ -119,7 +124,9 @@ class QwenWebAppTests(unittest.TestCase):
             home = client.get("/").get_data(as_text=True)
             self.assertIn("Comment", home)
             self.assertIn("Features", home)
+            self.assertIn('id="heatmap-key"', home)
             self.assertNotIn("custom-feature-id", home)
+            self.assertNotIn('id="split"', home)
 
     def test_invalid_inputs_do_not_load_model_and_multi_feature_edit_reaches_it(self):
         app = self.app()

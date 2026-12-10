@@ -125,7 +125,7 @@ def create_app(sae_path: Path, manifest_path: Path, train_csv: Path,
         try:
             after = int(request.args.get("after", "0"))
             return jsonify(list_comments(
-                index_path, request.args.get("split", "train"),
+                index_path, request.args.get("split", "all"),
                 request.args.get("q", ""), after,
                 allowed_seqs=verified.keys()))
         except (ValueError, TypeError) as exc:

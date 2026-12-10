@@ -105,8 +105,8 @@ def counts(path: Path) -> dict[str, int]:
 def list_comments(path: Path, split: str, query: str = "", after: int = 0,
                   limit: int = PAGE_SIZE,
                   allowed_seqs: Collection[int] | None = None) -> dict[str, Any]:
-    if split not in SPLITS:
-        raise ValueError("Choose train or public comments")
+    if split not in (*SPLITS, "all"):
+        raise ValueError("Choose a valid comment group")
     if not isinstance(after, int) or after < 0:
         raise ValueError("Invalid page cursor")
     query = query.strip()
@@ -116,9 +116,11 @@ def list_comments(path: Path, split: str, query: str = "", after: int = 0,
         raise ValueError("Invalid page size")
     if allowed_seqs is not None and not allowed_seqs:
         return {"comments": [], "next_after": None}
-    sql = ("SELECT seq, comment_id, text, toxicity FROM comments "
-           "WHERE split = ? AND seq > ?")
-    parameters: list[Any] = [split, after]
+    sql = "SELECT seq, comment_id, text, toxicity FROM comments WHERE seq > ?"
+    parameters: list[Any] = [after]
+    if split != "all":
+        sql += " AND split = ?"
+        parameters.append(split)
     if allowed_seqs is not None:
         sql += " AND seq IN (" + ",".join("?" for _ in allowed_seqs) + ")"
         parameters.extend(sorted(allowed_seqs))

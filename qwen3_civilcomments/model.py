@@ -188,11 +188,23 @@ class QwenSAE:
             raise ValueError("Alpha must be between 0 and 1")
         if any(not 0 <= index < self.sae.cfg.d_sae for index in feature_ids):
             raise ValueError("Feature ID is outside this Qwen SAE")
-        ids, mask, _, _ = prompt_tokens(
+        ids, mask, offsets, rendered = prompt_tokens(
             self.tokenizer, comment, self.prompt_version,
             answer_prefix='{"toxic": ')
         _, hidden = self.forward(ids)
         z = self.sae.encode(hidden[:, mask, :].to(self.sae_dtype))[0].float()
+        comment_start = rendered.index("<comment>\n") + len("<comment>\n")
+        comment_end = rendered.index("\n</comment>", comment_start)
+        token_offsets = (offsets[index] for index, included in enumerate(mask)
+                         if included)
+        token_activations = z[:, feature_ids].tolist()
+        tokens = [
+            {"start": max(left, comment_start) - comment_start,
+             "end": min(right, comment_end) - comment_start,
+             "activations": activations}
+            for (left, right), activations in zip(token_offsets, token_activations)
+            if max(left, comment_start) < min(right, comment_end)
+        ]
         peak = z.amax(dim=0)
         active_ids = [index for index in feature_ids if float(peak[index]) > 0]
         effects: dict[int, float] = {}
@@ -221,6 +233,7 @@ class QwenSAE:
                               "score_delta": effects.get(index),
                               "suggested": index in suggested}
                              for index in feature_ids],
+                "feature_ids": feature_ids, "tokens": tokens,
                 "alpha": alpha, "tested_features": len(effects)}
 
     def compare_many(self, comment: str, feature_ids: list[int], alpha: float,

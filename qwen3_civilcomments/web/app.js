@@ -1,10 +1,10 @@
 const el = (id) => document.getElementById(id);
 const ui = {
-  split: el("split"), search: el("comment-search"), find: el("search-button"),
+  search: el("comment-search"), find: el("search-button"),
   comments: el("comment-list"), previous: el("previous-page"),
-  next: el("next-page"), page: el("page-label"),
+  next: el("next-page"), page: el("page-label"), pager: el("comment-pager"),
   chosen: el("chosen-comment"), commentMeta: el("comment-meta"),
-  commentText: el("comment-text"),
+  commentText: el("comment-text"), heatKey: el("heatmap-key"),
   features: el("feature-list"), featureNote: el("feature-note"),
   clear: el("clear-features"),
   alpha: el("alpha"), alphaValue: el("alpha-value"),
@@ -15,6 +15,7 @@ let meta = null;
 let measured = new Map();
 let chosen = new Set();
 let comment = null;
+let heatmapData = null;
 let pageStarts = [0];
 let nextAfter = null;
 let listRequest = 0;
@@ -27,13 +28,6 @@ function status(message, error = false) {
   ui.status.classList.toggle("error", error);
 }
 
-function option(value, label) {
-  const item = document.createElement("option");
-  item.value = value;
-  item.textContent = label;
-  return item;
-}
-
 function labelName(value) {
   const names = {
     homosexual_gay_or_lesbian: "Gay or lesbian",
@@ -41,6 +35,54 @@ function labelName(value) {
   };
   const label = names[value] || value.replaceAll("_", " ");
   return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
+function renderHeatmap() {
+  if (!comment) {
+    ui.commentText.textContent = "";
+    ui.heatKey.hidden = true;
+    return;
+  }
+  const selected = (heatmapData?.feature_ids || [])
+    .map((id, index) => chosen.has(id) ? index : -1)
+    .filter((index) => index >= 0);
+  if (!selected.length || !heatmapData?.tokens?.length) {
+    ui.commentText.textContent = comment.text;
+    ui.heatKey.hidden = true;
+    return;
+  }
+  const activation = (token) => Math.max(0, ...selected.map(
+    (index) => token.activations[index] || 0));
+  const peak = Math.max(0, ...heatmapData.tokens.map(activation));
+  if (peak === 0) {
+    ui.commentText.textContent = comment.text;
+    ui.heatKey.hidden = true;
+    return;
+  }
+  const characters = Array.from(comment.text);
+  const content = document.createDocumentFragment();
+  let cursor = 0;
+  for (const token of heatmapData.tokens) {
+    const start = Math.max(cursor, token.start);
+    const end = Math.min(characters.length, token.end);
+    if (end <= start) continue;
+    if (start > cursor) content.append(document.createTextNode(characters.slice(cursor, start).join("")));
+    const span = document.createElement("span");
+    span.textContent = characters.slice(start, end).join("");
+    const value = activation(token);
+    if (value > 0) {
+      const strength = Math.sqrt(value / peak);
+      span.style.backgroundColor = `rgba(255, 118, 79, ${(.12 + .72 * strength).toFixed(3)})`;
+      span.title = "Feature activation " + value.toFixed(2);
+    }
+    content.append(span);
+    cursor = end;
+  }
+  if (cursor < characters.length) {
+    content.append(document.createTextNode(characters.slice(cursor).join("")));
+  }
+  ui.commentText.replaceChildren(content);
+  ui.heatKey.hidden = false;
 }
 
 function resetAnswers() {
@@ -56,6 +98,7 @@ function updateSelection() {
   ui.compare.disabled = busy || !comment || (chosen.size === 0 && !ui.allOff.checked);
   resetAnswers();
   compareRequest += 1;
+  renderHeatmap();
 }
 
 async function api(path, payload) {
@@ -88,7 +131,7 @@ async function loadComments() {
   const requestId = ++listRequest;
   ui.comments.textContent = "Loading…";
   const params = new URLSearchParams({
-    split: ui.split.value, q: ui.search.value.trim(),
+    q: ui.search.value.trim(),
     after: String(pageStarts[pageStarts.length - 1]),
   });
   try {
@@ -99,6 +142,7 @@ async function loadComments() {
     ui.previous.disabled = pageStarts.length === 1;
     ui.next.disabled = nextAfter === null;
     ui.page.textContent = "Page " + pageStarts.length;
+    ui.pager.hidden = pageStarts.length === 1 && nextAfter === null;
   } catch (error) {
     if (requestId === listRequest) status(error.message, true);
   }
@@ -108,6 +152,7 @@ function resetBrowse() {
   pageStarts = [0];
   nextAfter = null;
   comment = null;
+  heatmapData = null;
   chosen.clear();
   measured.clear();
   ui.chosen.hidden = true;
@@ -195,6 +240,8 @@ async function loadFeatures() {
     });
     if (requestId !== featureRequest) return;
     measured = new Map(result.features.map((item) => [item.feature_id, item]));
+    heatmapData = result;
+    renderHeatmap();
     renderFeatures();
     status("Ready.");
   } catch (error) {
@@ -207,6 +254,7 @@ async function loadFeatures() {
 async function chooseComment(seq) {
   const requestId = ++featureRequest;
   comment = null;
+  heatmapData = null;
   chosen.clear();
   measured.clear();
   updateSelection();
@@ -222,9 +270,8 @@ async function chooseComment(seq) {
     ui.alphaValue.value = Number(row.verified_alpha).toFixed(2);
     ui.allOff.checked = false;
     ui.chosen.hidden = false;
-    ui.commentMeta.textContent = (row.split === "train" ? "Train" : "Public") +
-      " · " + row.id + (row.toxicity === null ? "" : " · toxicity " + row.toxicity.toFixed(2));
-    ui.commentText.textContent = row.text;
+    ui.commentMeta.textContent = row.id +
+      (row.toxicity === null ? "" : " · toxicity " + row.toxicity.toFixed(2));
     for (const button of ui.comments.querySelectorAll(".comment-option")) {
       button.classList.toggle("active", button.textContent.startsWith(row.id + " · "));
     }
@@ -281,7 +328,6 @@ ui.find.addEventListener("click", resetBrowse);
 ui.search.addEventListener("keydown", (event) => {
   if (event.key === "Enter") resetBrowse();
 });
-ui.split.addEventListener("change", resetBrowse);
 ui.previous.addEventListener("click", () => {
   if (pageStarts.length > 1) pageStarts.pop();
   loadComments();
@@ -310,11 +356,5 @@ api("/api/meta").then((data) => {
   meta = data;
   ui.featureNote.textContent = Math.round(data.tau * 100) +
     "% firing rule · Shaded = larger score shift.";
-  for (const split of ["train", "public"]) {
-    if (data.counts[split]) {
-      ui.split.append(option(split, labelName(split) + " · " + data.counts[split]));
-    }
-  }
-  ui.split.hidden = ui.split.options.length < 2;
   loadComments();
 }).catch((error) => status(error.message, true));

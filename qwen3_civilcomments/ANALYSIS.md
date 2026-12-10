@@ -163,30 +163,25 @@ calibrated toxicity probability.
 
 ## Verified generated-answer examples
 
-The demo now limits its comment picker to four examples where the dataset
+The demo now limits its comment picker to 23 examples where the dataset
 toxicity score is at least 0.5, the original Qwen answer and same-strength SAE
 control both say `toxic: true`, and removing a mapped SAE feature changes the
 full generated answer to `toxic: false`. The selected feature and strength are
-preselected. Two examples come from training data and two from public data:
+preselected. The picker combines 14 training and nine public examples without
+a split selector. Four require two features turned off together.
 
-| Split | Comment ID | Dataset toxicity | Feature removed | Strength |
-| --- | ---: | ---: | ---: | ---: |
-| Public | 7062193 | 0.700 | 7953 | 1.0 |
-| Public | 7065866 | 0.688 | 13901 | 1.0 |
-| Train | 284986 | 0.600 | 7953 | 1.0 |
-| Train | 5812131 | 0.693 | 7953 | 0.5 |
-
-Four bounded searches sampled 5,632 dataset-toxic comments, screened 13,996
-feature/comment/strength scores, and generated four candidate comparisons.
-All four candidate comparisons passed the generated-answer check. The search
-used next-token scores to decide which candidates to generate, and one run
-relaxed that score screen. These numbers are a search funnel, **not** a success
-rate across comments or evidence that the intervention improves accuracy.
+Six bounded searches examined 8,776 sampled dataset-toxic comments and screened 23,119
+feature/comment/strength scores, and generated 24 candidate comparisons.
+Those comparisons yielded 23 distinct verified examples, because one comment
+appeared in two searches. The search used next-token scores to decide which
+candidates to generate, with a looser score screen in the two latest runs.
+These numbers are a search funnel, **not** a success rate across comments or
+evidence that the intervention improves accuracy.
 The saved answers and exact selections are in
 [`verified_flips.json`](verified_flips.json). The private split remains sealed.
 
 These are selected examples on the same data used for feature discovery or
-public validation. Three require full SAE reconstruction, which has a larger
+public validation. Twenty-one require full SAE reconstruction, which has a larger
 model-quality cost. The generated labels are model judgments, not independent
 human ratings of the edited answers.
 

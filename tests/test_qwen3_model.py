@@ -18,6 +18,32 @@ class SmallSAE:
 
 
 class QwenModelTests(unittest.TestCase):
+    def test_feature_overview_returns_comment_aligned_heatmap(self):
+        service = object.__new__(QwenSAE)
+        service.prompt_version = "v2"
+        service.tokenizer = object()
+        service.sae_dtype = torch.float32
+        service.sae = SimpleNamespace(
+            cfg=SimpleNamespace(d_sae=3),
+            encode=lambda _hidden: torch.tensor([[[1.0, 0.0, 3.0],
+                                                   [0.0, 2.0, 4.0]]]),
+        )
+        service.forward = lambda _ids: (None, torch.zeros((1, 4, 3)))
+        rendered = "prefix<comment>\nhi there\n</comment>suffix"
+        start = rendered.index("<comment>\n") + len("<comment>\n")
+        end = rendered.index("\n</comment>", start)
+        offsets = [(0, 1), (start - 1, start + 2),
+                   (start + 2, end), (end, end + 1)]
+        with patch("qwen3_civilcomments.model.prompt_tokens",
+                   return_value=([1, 2, 3, 4], [False, True, True, False],
+                                 offsets, rendered)):
+            result = service.feature_overview("hi there", 0, [0, 2])
+        self.assertEqual(result["feature_ids"], [0, 2])
+        self.assertEqual(result["tokens"], [
+            {"start": 0, "end": 2, "activations": [1.0, 3.0]},
+            {"start": 2, "end": 8, "activations": [0.0, 4.0]},
+        ])
+
     def test_all_features_off_zeros_all_latents_and_keeps_decoder_bias(self):
         service = object.__new__(QwenSAE)
         service.sae = SmallSAE()
