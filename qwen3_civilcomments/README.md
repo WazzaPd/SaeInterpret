@@ -66,8 +66,9 @@ A 256k-token parameter check on the same eight public comments gave:
 | 10 | 238 | 0.465 |
 | 20 | 113 | 0.591 |
 
-These pilot numbers came from the 4B model. We use 10 provisionally for 1.7B;
-its reconstruction and sparsity must be measured separately after training.
+These pilot numbers came from the 4B model. The completed 1.7B run and its
+separate reconstruction and sparsity measurements are reported in
+[ANALYSIS.md](ANALYSIS.md).
 
 ## After the full SAE run
 
@@ -103,8 +104,12 @@ the log odds of JSON `true` versus `false` after the answer prefix, comparing
 feature-off to the same-alpha full SAE reconstruction. One trained SAE supports
 all alpha values: `alpha * reconstruction + (1 - alpha) * original`.
 
-The separate local explorer serves the original and edited Qwen answers, an
-alpha slider, a feature-off control, and a token activation heatmap:
+The minimal local demo shows only the first public-validation-passing feature
+for each identity-mention label. No toxicity feature passed the mapping rule.
+Choose a training example or paste a comment, then compare the original Qwen
+answer, the full SAE reconstruction control, and the selected feature turned
+off at the same edit strength. Token highlights show where that feature fires.
+The model loads only when you click **Compare**; close the app when finished.
 
 ```bash
 python -m qwen3_civilcomments.web_app \

@@ -1,9 +1,8 @@
-"""Local Qwen3 SAE explorer; kept stopped while the full training run uses GPU."""
+"""Small local explorer for the trained Qwen3-1.7B CivilComments SAE."""
 
 from __future__ import annotations
 
 import argparse
-import csv
 import json
 import threading
 from pathlib import Path
@@ -24,10 +23,28 @@ def create_app(sae_path: Path, manifest_path: Path, data_csv: Path,
                examples_path: Path, device: str = "cuda:0") -> Flask:
     app = Flask(__name__, static_folder=str(STATIC_ROOT), static_url_path="/static")
     manifest = json.loads(manifest_path.read_text())
-    examples = (json.loads(examples_path.read_text()) if examples_path.is_file()
-                else build_examples(manifest, data_csv, examples_path))
     sae_manifest = json.loads((sae_path / "civilcomments_manifest.json").read_text())
+    if sae_manifest["model_name"] != "Qwen/Qwen3-1.7B":
+        raise ValueError("This demo requires the trained Qwen3-1.7B SAE")
+    if (manifest.get("model") != sae_manifest["model_name"] or
+            manifest.get("hook") != sae_manifest["hook_name"]):
+        raise ValueError("Feature map does not match the trained Qwen SAE")
     d_sae = json.loads((sae_path / "cfg.json").read_text())["d_sae"]
+    features = []
+    for label, row in manifest["results"].items():
+        candidate = next((candidate for candidate in row.get("candidates", [])
+                          if candidate.get("validation_passes_rule") is True), None)
+        if candidate is not None:
+            features.append({"label": label, "feature_id": candidate["feature_id"],
+                             "validation": candidate["validation"]})
+    if not features:
+        raise ValueError("No public-validation-passing features in the map")
+    supported_ids = {row["feature_id"] for row in features}
+    valid_labels = {row["label"] for row in features}
+    all_examples = (json.loads(examples_path.read_text()) if examples_path.is_file()
+                    else build_examples(manifest, data_csv, examples_path))
+    examples = [row for row in all_examples
+                if valid_labels.intersection(row.get("labels", []))]
     service: QwenSAE | None = None
     lock = threading.RLock()
 
@@ -44,8 +61,8 @@ def create_app(sae_path: Path, manifest_path: Path, data_csv: Path,
             selected = int(value)
         except (TypeError, ValueError) as exc:
             raise ValueError("Choose a valid SAE feature") from exc
-        if not 0 <= selected < d_sae:
-            raise ValueError(f"Feature ID must be from 0 to {d_sae - 1}")
+        if selected not in supported_ids:
+            raise ValueError("Choose one of the validated features")
         return selected
 
     @app.get("/")
@@ -54,43 +71,19 @@ def create_app(sae_path: Path, manifest_path: Path, data_csv: Path,
 
     @app.get("/api/meta")
     def meta() -> Any:
-        labels = [{"name": label, "kind": row["kind"],
-                   "status": row["status"],
-                   "candidate_count": row.get("candidate_count", 0),
-                   "validation_passing_count": row.get("validation_passing_count")}
-                  for label, row in manifest["results"].items()]
         return jsonify({"model": sae_manifest["model_name"],
                         "hook": sae_manifest["hook_name"],
-                        "d_sae": d_sae, "labels": labels,
-                        "examples": examples, "device": device})
-
-    @app.get("/api/features/<label>")
-    def features(label: str) -> Any:
-        row = manifest["results"].get(label)
-        return jsonify(row) if row else (jsonify({"error": "Unknown dataset label"}), 404)
-
-    @app.get("/api/comment/<comment_id>")
-    def comment_by_id(comment_id: str) -> Any:
-        if not comment_id.isdigit():
-            return jsonify({"error": "Comment ID must be numeric"}), 400
-        for csv_path in (data_csv, data_csv.with_name("test_public_expanded.csv")):
-            if not csv_path.is_file():
-                continue
-            with csv_path.open(newline="", encoding="utf-8") as stream:
-                for row in csv.DictReader(stream):
-                    if row["id"] == comment_id:
-                        return jsonify({"id": comment_id,
-                                        "text": row["comment_text"],
-                                        "split": csv_path.name})
-        return jsonify({"error": "Comment ID not found"}), 404
+                        "d_sae": d_sae, "features": features,
+                        "examples": examples})
 
     @app.post("/api/analyze")
     def analyze() -> Any:
         try:
             data = request.get_json(silent=True) or {}
+            text = validate_text(data.get("text"))
+            selected = feature_id(data.get("feature_id"))
             with lock:
-                return jsonify(loaded().analyze(validate_text(data.get("text")),
-                                                feature_id(data.get("feature_id"))))
+                return jsonify(loaded().analyze(text, selected))
         except (ValueError, TypeError) as exc:
             return jsonify({"error": str(exc)}), 400
 
@@ -98,11 +91,11 @@ def create_app(sae_path: Path, manifest_path: Path, data_csv: Path,
     def compare() -> Any:
         try:
             data = request.get_json(silent=True) or {}
+            text = validate_text(data.get("text"))
+            selected = feature_id(data.get("feature_id"))
+            alpha = validate_alpha(data.get("alpha"))
             with lock:
-                return jsonify(loaded().compare(
-                    validate_text(data.get("text")),
-                    feature_id(data.get("feature_id")),
-                    validate_alpha(data.get("alpha"))))
+                return jsonify(loaded().compare(text, selected, alpha))
         except (ValueError, TypeError) as exc:
             return jsonify({"error": str(exc)}), 400
 
