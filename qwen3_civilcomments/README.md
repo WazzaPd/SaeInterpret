@@ -123,8 +123,6 @@ mapped feature was turned off. Selecting a comment preselects the verified
 feature and strength. The search is bounded; this is a set of examples, not an
 exhaustive list of all effective interventions. You can still change the
 selection, but the flip is only verified for the saved setting.
-The comment heatmap shows where checked SAE features activate, scaled within
-that comment. Color intensity is not an intervention-effect estimate.
 
 The saved examples and search totals are reported in
 [ANALYSIS.md](ANALYSIS.md#verified-generated-answer-examples). To repeat one

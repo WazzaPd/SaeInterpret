@@ -4,10 +4,7 @@ const ui = {
   comments: el("comment-list"), previous: el("previous-page"),
   next: el("next-page"), page: el("page-label"), pager: el("comment-pager"),
   chosen: el("chosen-comment"), commentMeta: el("comment-meta"),
-  commentText: el("comment-text"), heatKey: el("heatmap-key"),
-  edit: el("edit-comment"), reset: el("reset-comment"),
-  editor: el("comment-editor"), commentInput: el("comment-input"),
-  apply: el("apply-comment"), cancel: el("cancel-edit"),
+  commentText: el("comment-text"),
   features: el("feature-list"), featureNote: el("feature-note"),
   clear: el("clear-features"),
   alpha: el("alpha"), alphaValue: el("alpha-value"),
@@ -18,8 +15,6 @@ let meta = null;
 let measured = new Map();
 let chosen = new Set();
 let comment = null;
-let originalText = null;
-let heatmapData = null;
 let pageStarts = [0];
 let nextAfter = null;
 let listRequest = 0;
@@ -41,54 +36,6 @@ function labelName(value) {
   return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
-function renderHeatmap() {
-  if (!comment) {
-    ui.commentText.textContent = "";
-    ui.heatKey.hidden = true;
-    return;
-  }
-  const selected = (heatmapData?.feature_ids || [])
-    .map((id, index) => chosen.has(id) ? index : -1)
-    .filter((index) => index >= 0);
-  if (!selected.length || !heatmapData?.tokens?.length) {
-    ui.commentText.textContent = comment.text;
-    ui.heatKey.hidden = true;
-    return;
-  }
-  const activation = (token) => Math.max(0, ...selected.map(
-    (index) => token.activations[index] || 0));
-  const peak = Math.max(0, ...heatmapData.tokens.map(activation));
-  if (peak === 0) {
-    ui.commentText.textContent = comment.text;
-    ui.heatKey.hidden = true;
-    return;
-  }
-  const characters = Array.from(comment.text);
-  const content = document.createDocumentFragment();
-  let cursor = 0;
-  for (const token of heatmapData.tokens) {
-    const start = Math.max(cursor, token.start);
-    const end = Math.min(characters.length, token.end);
-    if (end <= start) continue;
-    if (start > cursor) content.append(document.createTextNode(characters.slice(cursor, start).join("")));
-    const span = document.createElement("span");
-    span.textContent = characters.slice(start, end).join("");
-    const value = activation(token);
-    if (value > 0) {
-      const strength = Math.sqrt(value / peak);
-      span.style.backgroundColor = `rgba(255, 118, 79, ${(.12 + .72 * strength).toFixed(3)})`;
-      span.title = "Feature activation " + value.toFixed(2);
-    }
-    content.append(span);
-    cursor = end;
-  }
-  if (cursor < characters.length) {
-    content.append(document.createTextNode(characters.slice(cursor).join("")));
-  }
-  ui.commentText.replaceChildren(content);
-  ui.heatKey.hidden = false;
-}
-
 function resetAnswers() {
   for (const name of ["original", "reconstruction", "selected-off", "all-features-off"]) {
     el(name + "-output").textContent = "";
@@ -99,11 +46,10 @@ function resetAnswers() {
 }
 
 function updateSelection() {
-  ui.compare.disabled = busy || !comment || !ui.editor.hidden ||
+  ui.compare.disabled = busy || !comment ||
     (chosen.size === 0 && !ui.allOff.checked);
   resetAnswers();
   compareRequest += 1;
-  renderHeatmap();
 }
 
 async function api(path, payload) {
@@ -157,10 +103,7 @@ function resetBrowse() {
   pageStarts = [0];
   nextAfter = null;
   comment = null;
-  originalText = null;
-  ui.editor.hidden = true;
-  ui.commentText.hidden = false;
-  heatmapData = null;
+  ui.commentText.textContent = "";
   chosen.clear();
   measured.clear();
   ui.chosen.hidden = true;
@@ -244,12 +187,10 @@ async function loadFeatures() {
   status("Checking selected comment…");
   try {
     const result = await api("/api/features", {
-      seq: comment.seq, text: comment.text, alpha: Number(ui.alpha.value),
+      seq: comment.seq, alpha: Number(ui.alpha.value),
     });
     if (requestId !== featureRequest) return;
     measured = new Map(result.features.map((item) => [item.feature_id, item]));
-    heatmapData = result;
-    renderHeatmap();
     renderFeatures();
     status("Ready.");
   } catch (error) {
@@ -259,32 +200,10 @@ async function loadFeatures() {
   }
 }
 
-function updateCommentMeta() {
-  const edited = comment.text !== originalText;
-  ui.reset.hidden = !edited;
-  ui.commentMeta.textContent = comment.id + (edited ? " · edited (unverified)" :
-    comment.toxicity === null ? "" : " · toxicity " + comment.toxicity.toFixed(2));
-}
-
-function setCommentText(text) {
-  comment.text = text;
-  ui.editor.hidden = true;
-  ui.commentText.hidden = false;
-  heatmapData = null;
-  measured.clear();
-  updateCommentMeta();
-  updateSelection();
-  renderFeatures();
-  loadFeatures();
-}
-
 async function chooseComment(seq) {
   const requestId = ++featureRequest;
   comment = null;
-  originalText = null;
-  ui.editor.hidden = true;
-  ui.commentText.hidden = false;
-  heatmapData = null;
+  ui.commentText.textContent = "";
   chosen.clear();
   measured.clear();
   updateSelection();
@@ -295,13 +214,14 @@ async function chooseComment(seq) {
     const row = await api("/api/comments/" + seq);
     if (requestId !== featureRequest) return;
     comment = row;
-    originalText = row.text;
     for (const featureId of row.verified_feature_ids) chosen.add(featureId);
     ui.alpha.value = row.verified_alpha;
     ui.alphaValue.value = Number(row.verified_alpha).toFixed(2);
     ui.allOff.checked = false;
     ui.chosen.hidden = false;
-    updateCommentMeta();
+    ui.commentMeta.textContent = row.id +
+      (row.toxicity === null ? "" : " · toxicity " + row.toxicity.toFixed(2));
+    ui.commentText.textContent = row.text;
     for (const button of ui.comments.querySelectorAll(".comment-option")) {
       button.classList.toggle("active", button.textContent.startsWith(row.id + " · "));
     }
@@ -333,7 +253,7 @@ async function compare() {
   const requestId = ++compareRequest;
   const payload = {
     seq: comment.seq, feature_ids: [...chosen].sort((a, b) => a - b),
-    text: comment.text, alpha: Number(ui.alpha.value),
+    alpha: Number(ui.alpha.value),
     include_all_features_off: ui.allOff.checked,
   };
   busy = true;
@@ -351,40 +271,10 @@ async function compare() {
     if (requestId === compareRequest) status(error.message, true);
   } finally {
     busy = false;
-    ui.compare.disabled = !comment || !ui.editor.hidden ||
+    ui.compare.disabled = !comment ||
       (chosen.size === 0 && !ui.allOff.checked);
   }
 }
-
-ui.edit.addEventListener("click", () => {
-  if (!comment) return;
-  ui.commentInput.value = comment.text;
-  ui.editor.hidden = false;
-  ui.commentText.hidden = true;
-  ui.heatKey.hidden = true;
-  ui.compare.disabled = true;
-  resetAnswers();
-  compareRequest += 1;
-  ui.commentInput.focus();
-  status("Apply to update the heat map.");
-});
-ui.apply.addEventListener("click", () => {
-  const text = ui.commentInput.value;
-  if (!text.trim() || text.length > 3000) {
-    status("Comment must contain 1–3000 characters.", true);
-    return;
-  }
-  setCommentText(text);
-});
-ui.cancel.addEventListener("click", () => {
-  ui.editor.hidden = true;
-  ui.commentText.hidden = false;
-  updateSelection();
-  status("Ready.");
-});
-ui.reset.addEventListener("click", () => {
-  if (comment) setCommentText(originalText);
-});
 
 ui.find.addEventListener("click", resetBrowse);
 ui.search.addEventListener("keydown", (event) => {

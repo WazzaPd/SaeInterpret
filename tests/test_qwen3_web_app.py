@@ -124,8 +124,9 @@ class QwenWebAppTests(unittest.TestCase):
             home = client.get("/").get_data(as_text=True)
             self.assertIn("Comment", home)
             self.assertIn("Features", home)
-            self.assertIn('id="heatmap-key"', home)
-            self.assertIn('id="comment-input"', home)
+            self.assertNotIn('id="heatmap-key"', home)
+            self.assertNotIn('id="comment-input"', home)
+            self.assertNotIn('id="edit-comment"', home)
             self.assertNotIn("custom-feature-id", home)
             self.assertNotIn('id="split"', home)
 
@@ -160,33 +161,20 @@ class QwenWebAppTests(unittest.TestCase):
             model.compare_many.assert_called_once_with(
                 "Second\ncomment", [7, 8], 0.5, include_all_features_off=True)
 
-    def test_edited_text_reaches_heatmap_and_comparison_without_changing_dataset(self):
+    def test_comment_text_cannot_be_overridden(self):
         app = self.app()
         with patch("qwen3_civilcomments.web_app.QwenSAE") as model_class:
-            model = model_class.return_value
-            model.feature_overview.return_value = {"features": [], "tokens": []}
-            model.compare_many.return_value = {"selected_off": "answer"}
             with app.test_client() as client:
-                for text in ("", "   ", 7, "x" * 3001):
-                    self.assertEqual(client.post("/api/features", json={
-                        "seq": 2, "alpha": 0.5, "text": text,
-                    }).status_code, 400)
-                    self.assertEqual(client.post("/api/compare", json={
-                        "seq": 2, "feature_ids": [7], "alpha": 0.5, "text": text,
-                    }).status_code, 400)
-                model_class.assert_not_called()
                 self.assertEqual(client.post("/api/features", json={
                     "seq": 2, "alpha": 0.5, "text": "Edited comment",
-                }).status_code, 200)
+                }).status_code, 400)
                 self.assertEqual(client.post("/api/compare", json={
                     "seq": 2, "feature_ids": [7], "alpha": 0.5,
                     "text": "Edited comment",
-                }).status_code, 200)
+                }).status_code, 400)
                 self.assertEqual(client.get("/api/comments/2").get_json()["text"],
                                  "Second\ncomment")
-            model.feature_overview.assert_called_once_with("Edited comment", 0.5, [7, 8])
-            model.compare_many.assert_called_once_with(
-                "Edited comment", [7], 0.5, include_all_features_off=False)
+            model_class.assert_not_called()
 
     def test_rejects_feature_map_for_other_model_and_private_source(self):
         self.feature_map["model"] = "Qwen/Qwen3-4B-Instruct-2507"
