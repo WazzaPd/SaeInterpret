@@ -1,4 +1,5 @@
 import csv
+import hashlib
 import json
 import tempfile
 import unittest
@@ -6,6 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from qwen3_civilcomments.comment_index import counts, ensure_index, get_comment, list_comments
+from qwen3_civilcomments.download_demo_sae import download
 from qwen3_civilcomments.web_app import create_app
 
 
@@ -129,6 +131,44 @@ class QwenWebAppTests(unittest.TestCase):
             self.assertNotIn('id="edit-comment"', home)
             self.assertNotIn("custom-feature-id", home)
             self.assertNotIn('id="split"', home)
+
+    def test_fresh_clone_demo_uses_bundled_comments_without_csvs(self):
+        demo_comments = self.index.with_name("demo_comments.json")
+        demo_comments.write_text(json.dumps({"comments": [
+            {"seq": 2, "split": "train", "id": "2", "text": "Second\ncomment",
+             "toxicity": 0.8},
+            {"seq": 3, "split": "public", "id": "7", "text": "Public comment",
+             "toxicity": 0.7},
+        ]}))
+        self.train.unlink()
+        self.public.unlink()
+        app = create_app(self.sae, self.manifest, self.train, self.public,
+                         self.index, "cpu", self.examples, demo_comments)
+        with app.test_client() as client:
+            self.assertEqual([row["id"] for row in
+                              client.get("/api/comments").get_json()["comments"]],
+                             ["2", "7"])
+            self.assertEqual(client.get("/api/comments/2").get_json()["text"],
+                             "Second\ncomment")
+        self.assertEqual(counts(self.index), {"train": 1, "public": 1})
+
+    def test_demo_weight_download_checks_hashes(self):
+        source = self.index.with_name("release")
+        source.mkdir()
+        (source / "cfg.json").write_bytes(b"valid model configuration")
+        expected = hashlib.sha256((source / "cfg.json").read_bytes()).hexdigest()
+        output = self.index.with_name("downloaded")
+        download(output, source.as_uri(), {"cfg.json": expected})
+        self.assertEqual((output / "cfg.json").read_bytes(),
+                         b"valid model configuration")
+        (output / "cfg.json").write_bytes(b"corrupt")
+        download(output, source.as_uri(), {"cfg.json": expected})
+        self.assertEqual((output / "cfg.json").read_bytes(),
+                         b"valid model configuration")
+        with self.assertRaisesRegex(ValueError, "Checksum mismatch"):
+            download(output, source.as_uri(), {"cfg.json": "0" * 64})
+        self.assertEqual((output / "cfg.json").read_bytes(),
+                         b"valid model configuration")
 
     def test_invalid_inputs_do_not_load_model_and_multi_feature_edit_reaches_it(self):
         app = self.app()

@@ -96,6 +96,54 @@ def ensure_index(path: Path, sources: dict[str, Path]) -> None:
         temporary.unlink(missing_ok=True)
 
 
+def ensure_demo_index(path: Path, comments_path: Path) -> None:
+    """Index the small, checked-in set of verified demo comments."""
+    import hashlib
+
+    raw = comments_path.read_bytes()
+    signature = json.dumps({"version": INDEX_VERSION, "demo_sha256":
+                            hashlib.sha256(raw).hexdigest()}, sort_keys=True)
+    if _stored_signature(path) == signature:
+        return
+    comments = json.loads(raw)["comments"]
+    if not isinstance(comments, list) or not comments:
+        raise ValueError("Demo comments must be a nonempty list")
+    rows = []
+    seen = set()
+    for item in comments:
+        seq, split, comment_id = item["seq"], item["split"], item["id"]
+        content, score = item["text"], item["toxicity"]
+        if (type(seq) is not int or seq < 1 or seq in seen or split not in SPLITS or
+                not isinstance(comment_id, str) or not comment_id or
+                not isinstance(content, str) or not content.strip() or
+                type(score) not in (int, float) or not 0 <= score <= 1):
+            raise ValueError("Demo comments contain an invalid row")
+        seen.add(seq)
+        rows.append((seq, split, comment_id, content, score))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    descriptor, temporary_name = tempfile.mkstemp(prefix="web-demo-", suffix=".sqlite",
+                                                   dir=path.parent)
+    os.close(descriptor)
+    temporary = Path(temporary_name)
+    try:
+        with sqlite3.connect(temporary) as connection:
+            connection.execute("CREATE TABLE comments ("
+                               "seq INTEGER PRIMARY KEY, split TEXT NOT NULL, "
+                               "comment_id TEXT NOT NULL, text TEXT NOT NULL, toxicity REAL)")
+            connection.execute("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+            connection.executemany("INSERT INTO comments VALUES (?, ?, ?, ?, ?)", rows)
+            connection.execute("CREATE INDEX comments_split_seq ON comments(split, seq)")
+            connection.execute("CREATE INDEX comments_split_id ON comments(split, comment_id)")
+            counts_by_split = {split: sum(row[1] == split for row in rows)
+                               for split in SPLITS}
+            connection.executemany("INSERT INTO meta (key, value) VALUES (?, ?)",
+                                   [("signature", signature),
+                                    ("counts", json.dumps(counts_by_split))])
+        os.replace(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
 def counts(path: Path) -> dict[str, int]:
     with sqlite3.connect(path) as connection:
         row = connection.execute("SELECT value FROM meta WHERE key = 'counts'").fetchone()

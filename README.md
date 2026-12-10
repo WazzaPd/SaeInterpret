@@ -2,18 +2,19 @@
 
 ## Run the website demo
 
-On `bigrod`, paste this into a terminal:
+Use Python 3.11 and Git on a computer or server. From a fresh clone:
 
 ```bash
-cd /data/add_disk0/josewu/SaeInterpret
-HF_HOME=/data/add_disk0/josewu/.cache/sae-qwen17-hf \
-  /home/josewu/sae_interpret/.venv/bin/python -m qwen3_civilcomments.web_app \
-  --host 127.0.0.1 --port 8766 --device cuda:0
+git clone https://github.com/WazzaPd/SaeInterpret.git
+cd SaeInterpret
+python -m pip install -e ".[demo]"
+python -m qwen3_civilcomments.download_demo_sae
+python -m qwen3_civilcomments.web_app
 ```
 
-Open `http://localhost:8766/`. Choose a comment, check the features to turn off, then click **Compare**. Press `Ctrl+C` in the terminal to stop the server.
+Open **http://localhost:8766/**. Choose a comment, check features, and click **Compare**. Stop the server with `Ctrl+C`. On a remote server, forward port 8766 to your computer or run with `--host 0.0.0.0` and open the server's address.
 
-The [website source](qwen3_civilcomments/web/) and [server](qwen3_civilcomments/web_app.py) are in this repository. The demo uses the completed standard SAE. It needs `civil_comments_data/train.csv`, `civil_comments_data/test_public_expanded.csv`, and `results/qwen3_civilcomments/sae/` on the server; those data and weight files are excluded from Git. A fresh clone must supply them before the demo can run.
+The default device is a CUDA GPU if available, otherwise CPU (slower). Use `--device cpu` to force CPU. The first comparison downloads the public `Qwen/Qwen3-1.7B` model from Hugging Face, so an internet connection is needed. The download command gets the [trained demo SAE weights](https://github.com/WazzaPd/SaeInterpret/releases/tag/demo-sae-v1) and checks their SHA-256 hashes. The [23 demo comments](qwen3_civilcomments/demo_comments.json) and [website source](qwen3_civilcomments/web/) are included in the clone; the full CivilComments CSVs are unnecessary for the demo.
 
 ## About the project
 

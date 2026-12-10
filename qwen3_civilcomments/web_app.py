@@ -12,7 +12,7 @@ from flask import Flask, jsonify, request, send_from_directory
 
 from sae_interpret.web_app import validate_alpha
 
-from .comment_index import ensure_index, get_comment, list_comments
+from .comment_index import ensure_demo_index, ensure_index, get_comment, list_comments
 from .model import QwenSAE
 
 
@@ -22,7 +22,8 @@ STATIC_ROOT = Path(__file__).resolve().parent / "web"
 
 def create_app(sae_path: Path, manifest_path: Path, train_csv: Path,
                public_csv: Path, index_path: Path, device: str = "cuda:0",
-               examples_path: Path | None = None) -> Flask:
+               examples_path: Path | None = None,
+               demo_comments_path: Path | None = None) -> Flask:
     app = Flask(__name__, static_folder=str(STATIC_ROOT), static_url_path="/static")
     manifest = json.loads(manifest_path.read_text())
     sae_manifest = json.loads((sae_path / "civilcomments_manifest.json").read_text())
@@ -51,7 +52,10 @@ def create_app(sae_path: Path, manifest_path: Path, train_csv: Path,
                                 "label_threshold", manifest.get("label_threshold", 0.5)),
                             "validation_positives": row.get(
                                 "validation_available", {}).get("present")})
-    ensure_index(index_path, {"train": train_csv, "public": public_csv})
+    if demo_comments_path is None:
+        ensure_index(index_path, {"train": train_csv, "public": public_csv})
+    else:
+        ensure_demo_index(index_path, demo_comments_path)
     if examples_path is None:
         raise ValueError("Verified intervention examples are required")
     screened = json.loads(examples_path.read_text())
@@ -185,12 +189,17 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--index", type=Path, default=PROJECT_ROOT / "results/qwen3_civilcomments/web-comments.sqlite")
     p.add_argument("--examples", type=Path,
                    default=PROJECT_ROOT / "qwen3_civilcomments/verified_flips.json")
-    p.add_argument("--device", default="cuda:0")
+    p.add_argument("--demo-comments", type=Path,
+                   default=PROJECT_ROOT / "qwen3_civilcomments/demo_comments.json")
+    p.add_argument("--device", default="auto", help="auto, cpu, or a CUDA device such as cuda:0")
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=8766)
     args = p.parse_args(argv)
+    if args.device == "auto":
+        import torch
+        args.device = "cuda:0" if torch.cuda.is_available() else "cpu"
     app = create_app(args.sae, args.manifest, args.train_csv, args.public_csv,
-                     args.index, args.device, args.examples)
+                     args.index, args.device, args.examples, args.demo_comments)
     app.run(host=args.host, port=args.port, threaded=True, use_reloader=False)
 
 

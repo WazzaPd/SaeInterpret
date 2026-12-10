@@ -1,0 +1,168 @@
+{
+  "source": "https://huggingface.co/datasets/google/civil_comments",
+  "license": "CC0-1.0",
+  "selection": "Verified toxic-to-non-toxic demo examples only",
+  "comments": [
+    {
+      "seq": 35270,
+      "split": "train",
+      "id": "284986",
+      "text": "There is no argument that the climate is changing. The only argument is the impact man has caused or is causing. To refute out of hand that millions of tons of pollutants from gas, oil and coal fired industry has no impact reveals a total lack of even basic science education. This woman is an embarrassment.",
+      "toxicity": 0.6
+    },
+    {
+      "seq": 257091,
+      "split": "train",
+      "id": "558273",
+      "text": "I have nothing against Mexicans, bisexuals or small people but that sculpture sucks.",
+      "toxicity": 0.8918918918918921
+    },
+    {
+      "seq": 309425,
+      "split": "train",
+      "id": "621013",
+      "text": "We don't need China, China needs Canada. It would be lovely to not have China interfere in Canada anymore, the Real estate and panda bond scams are too much. Send 'em packing!",
+      "toxicity": 0.5
+    },
+    {
+      "seq": 379853,
+      "split": "train",
+      "id": "707784",
+      "text": "The Wynne Liberals still have a 16% approval rating so yes, there are still some dumb people in Ontario for sure.",
+      "toxicity": 0.6625
+    },
+    {
+      "seq": 382581,
+      "split": "train",
+      "id": "710836",
+      "text": "Try reading ADN's Civil Comments Policy.  Bet you haven't read the policy have you or you wouldn't be making such a stupid comment.",
+      "toxicity": 0.8
+    },
+    {
+      "seq": 394422,
+      "split": "train",
+      "id": "725817",
+      "text": "It would appear that our police Chief has less going for him up top than I thought possible. Surely the lessons, clearly shown in Vancouver, should be enough to demonstrate the idiocy of such a move.",
+      "toxicity": 0.6
+    },
+    {
+      "seq": 531762,
+      "split": "train",
+      "id": "893897",
+      "text": "And if it was PROMISED in writing by HNL \"leaders\" to developers (in return for low, low priced luxury condos and campaign contributions, no doubt), then we TRULY do have the most useless, stupid politicians in the USA.",
+      "toxicity": 0.8653846153846154
+    },
+    {
+      "seq": 577667,
+      "split": "train",
+      "id": "949079",
+      "text": "Glad to see a judge having the guts, strength and foresight that the vast majority of Republican leadership sorely lack. What a bunch of sheep.",
+      "toxicity": 0.7
+    },
+    {
+      "seq": 868741,
+      "split": "train",
+      "id": "5183557",
+      "text": "The stupid part of flying is the TSA's security theater that does nothing but make idiots say 'it makes me feel safer...'",
+      "toxicity": 0.838235294117647
+    },
+    {
+      "seq": 949183,
+      "split": "train",
+      "id": "5279827",
+      "text": "plus also if you look at the article on the 17th of may you see the headlines special prosecutor is hired to investigate but read the article its former fbi Mueller hired as a special councilor to investigate this scandal so AP stop the spinning on this investigation you in the AP sound like people with no brains.",
+      "toxicity": 0.6
+    },
+    {
+      "seq": 1385874,
+      "split": "train",
+      "id": "5812131",
+      "text": "I believe he is a one term president . But then again Sarah is predicting his demise and she is delusional all the time so maybe he'll be re-elected. Go write some more garbage Sarah.",
+      "toxicity": 0.6933333333333334
+    },
+    {
+      "seq": 1481700,
+      "split": "train",
+      "id": "5933429",
+      "text": "TWU has no way of knowing what students are doing. A homosexual could attend the university and have sex every night if he or she wished. It's an honour system, not a prison camp.",
+      "toxicity": 0.6
+    },
+    {
+      "seq": 1585607,
+      "split": "train",
+      "id": "6062258",
+      "text": "I would never argue that the government should prevent someone from buring the flag. That would be unconstitutional. But I also don't feel bad for people who get the snot kicked out of them by other private citizens when they burn the flag in the public. It's everyone's right to be an idiot.",
+      "toxicity": 0.7727272727272726
+    },
+    {
+      "seq": 1771404,
+      "split": "train",
+      "id": "6292271",
+      "text": "No Nevada does not have the 'weakest' background check regulations in the US.  You do realize that you show yourself to be an idiot when you make unsupportable claims like that.",
+      "toxicity": 0.803030303030303
+    },
+    {
+      "seq": 1808053,
+      "split": "public",
+      "id": "7003178",
+      "text": "Sometimes they go from guns to knives, But other countries with strict gun laws, instead they use explosives and blow up even more people at a time. More cowards.",
+      "toxicity": 0.6000000000000001
+    },
+    {
+      "seq": 1821528,
+      "split": "public",
+      "id": "7016653",
+      "text": "According to the article, vandalism incidents have been happening for over a year. Has Sheldon installed security cameras? Time to catch these losers.",
+      "toxicity": 0.5
+    },
+    {
+      "seq": 1824164,
+      "split": "public",
+      "id": "7019289",
+      "text": "Is anyone else tired of these articles about American politics? We get it, their leaders are idiots. \nThere is whole world out there with interesting things going on. Perhaps the Globe could report on some of those events.",
+      "toxicity": 0.7076923076923071
+    },
+    {
+      "seq": 1841013,
+      "split": "public",
+      "id": "7036138",
+      "text": "And guess who pays? Oh no, the taxpayer. When do these politicians they are supposed to be elected for the good of the people, not to play stupid politician's games.",
+      "toxicity": 0.7833333333333331
+    },
+    {
+      "seq": 1850824,
+      "split": "public",
+      "id": "7045949",
+      "text": "Section 41 refers to \"the office of the queen\"  NOT \"the monarchy\".  So, when the queen croaks, the gig is up, we will be free.  Trudeau pulled a fast one on you cognitively dissonant monarchist fools.",
+      "toxicity": 0.8
+    },
+    {
+      "seq": 1852782,
+      "split": "public",
+      "id": "7047907",
+      "text": "A good place to start in the search for a lawyer is Martindale-Hubbell. And of course check with respected members of your local bar for suggestions. Why would anyone start with SNAP to find a lawyer? That's pathetic.",
+      "toxicity": 1.0
+    },
+    {
+      "seq": 1862805,
+      "split": "public",
+      "id": "7057930",
+      "text": "How do you know the guy is black?",
+      "toxicity": 0.5
+    },
+    {
+      "seq": 1867068,
+      "split": "public",
+      "id": "7062193",
+      "text": "Have heard on MSNBC that one of the emails just released was one from Obama using an alias. Obama did not know about Hillary's Private e-mail account until it was on the news? Liar.",
+      "toxicity": 0.7000000000000001
+    },
+    {
+      "seq": 1870741,
+      "split": "public",
+      "id": "7065866",
+      "text": "Why would I have womb envy? That may be your stupidest comment yet. I feel so special, that you bestowed it upon me.",
+      "toxicity": 0.6875
+    }
+  ]
+}
