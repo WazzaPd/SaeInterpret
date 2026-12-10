@@ -187,3 +187,33 @@ python -m qwen3_civilcomments.web_app \
 Prompt v2 remains the demo default. The shorter v3 prompt can be checked with
 `baseline --prompt-version v3` and `interventions --prompt-version v3`; the
 comparative public results are in [ANALYSIS.md](ANALYSIS.md#prompt-and-intervention-follow-up).
+
+## Matryoshka follow-up
+
+`train_matryoshka.py` trains a separate Matryoshka BatchTopK SAE on the same
+Qwen3-1.7B layer, v2 prompt, and unlabeled training comments. Its nested
+dictionary widths are 2,048, 4,096, 8,192, and 16,384, with a target of 32
+active latents per token. This uses a different sparsity mechanism from the
+original ReLU/L1 SAE, so compare reconstruction and feature quality with that
+change in mind.
+
+The two-GPU launcher places Qwen on GPU 0 and the SAE on GPU 1. SAE Lens
+prefetches activations, overlapping the two jobs. It does not use distributed
+data parallel training. From the repository root, using the same Python
+environment as the original run:
+
+```bash
+export HF_HOME=/data/add_disk0/josewu/.cache/sae-qwen17-hf
+python -m qwen3_civilcomments.train_matryoshka \
+  --csv civil_comments_data/train.csv \
+  --output results/qwen3_civilcomments/matryoshka/sae \
+  --count-manifest results/qwen3_civilcomments/sae/civilcomments_manifest.json \
+  --training-tokens all --llm-device cuda:0 --sae-device cuda:1
+```
+
+The count manifest verifies that the dataset, model, prompt, hook, and packing
+settings match the previous 447,575,552-token run; it avoids counting the
+entire dataset again. Results and recovery checkpoints are ignored by Git.
+The final inference SAE is saved by SAE Lens as JumpReLU weights. Its smaller
+prefixes must be evaluated by zeroing latents above the selected width before
+decoding; the existing demo still uses the original SAE.

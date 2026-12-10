@@ -1,6 +1,6 @@
 # SAE Interpret
 
-This repository studies how sparse autoencoder (SAE) features affect toxicity judgments. The main experiment uses a frozen Qwen3-1.7B model and a trained **standard ReLU SAE** on CivilComments. GPT-2 was an earlier pilot. The SAE is not a Matryoshka SAE.
+This repository studies how sparse autoencoder (SAE) features affect toxicity judgments. The main experiment uses a frozen Qwen3-1.7B model and a trained **standard ReLU SAE** on CivilComments. A separate Matryoshka follow-up is in progress. GPT-2 was an earlier pilot.
 
 ## Start here
 
@@ -30,6 +30,7 @@ This repository studies how sparse autoencoder (SAE) features affect toxicity ju
 | --- | --- |
 | Prompt and baseline answers | [`baseline.py`](qwen3_civilcomments/baseline.py) |
 | Train the SAE | [`train.py`](qwen3_civilcomments/train.py) |
+| Train the Matryoshka follow-up | [`train_matryoshka.py`](qwen3_civilcomments/train_matryoshka.py) |
 | Measure reconstruction quality | [`eval.py`](qwen3_civilcomments/eval.py) |
 | Find label-associated features | [`all_labels.py`](qwen3_civilcomments/all_labels.py) and [`feature_map.py`](qwen3_civilcomments/feature_map.py) |
 | Test interventions and save examples | [`interventions.py`](qwen3_civilcomments/interventions.py), [`find_flips.py`](qwen3_civilcomments/find_flips.py), and [`verified_flips.json`](qwen3_civilcomments/verified_flips.json) |
