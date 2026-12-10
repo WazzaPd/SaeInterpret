@@ -1,12 +1,29 @@
 # SAE Interpret
 
-This repository studies how sparse autoencoder (SAE) features affect toxicity judgments. The main experiment uses a frozen Qwen3-1.7B model and a trained **standard ReLU SAE** on CivilComments. A separate Matryoshka follow-up is in progress. GPT-2 was an earlier pilot.
+## Website demo
+
+The [website source](qwen3_civilcomments/web/) and [server](qwen3_civilcomments/web_app.py) are in this repository. This is a local GPU demo, not a GitHub Pages site.
+
+The CivilComments CSVs and trained SAE weights are excluded from Git. To run the demo, place them in `civil_comments_data/` and `results/qwen3_civilcomments/sae/`.
+
+On a machine with those files, from the repository root:
+
+```bash
+python -m pip install -e '.[research,web]' 'transformers==5.24.1' 'accelerate==1.16.0'
+python -m qwen3_civilcomments.web_app
+```
+
+Open `http://localhost:8766/`. The demo uses the completed standard SAE.
+
+## About the project
+
+This repository studies how sparse autoencoder (SAE) features affect toxicity judgments. The main experiment uses a frozen Qwen3-1.7B model and a trained **standard ReLU SAE** on CivilComments. A separate Matryoshka follow-up is included. GPT-2 was an earlier pilot.
 
 ## Start here
 
 | Goal | Where to go |
 | --- | --- |
-| Reproduce the Qwen experiment or run its local demo | [Qwen guide](qwen3_civilcomments/README.md) |
+| Reproduce the Qwen experiment | [Qwen guide](qwen3_civilcomments/README.md) |
 | Read results and limitations | [Qwen analysis](qwen3_civilcomments/ANALYSIS.md) |
 | Inspect the course report and saved evidence | [Report guide](docs/report/README.md) · [Google Doc](https://docs.google.com/document/d/1Sj-v1rQRxX2DgRNOBbDTIXUlVXF3R8lRBZMJ31ji8YY/edit) |
 | Understand the reusable tools and GPT-2 pilot | [GPT-2 guide](docs/gpt2-pilot.md) |
@@ -36,19 +53,12 @@ This repository studies how sparse autoencoder (SAE) features affect toxicity ju
 | Test interventions and save examples | [`interventions.py`](qwen3_civilcomments/interventions.py), [`find_flips.py`](qwen3_civilcomments/find_flips.py), and [`verified_flips.json`](qwen3_civilcomments/verified_flips.json) |
 | Run the demo | [`web_app.py`](qwen3_civilcomments/web_app.py) and [`web/`](qwen3_civilcomments/web/) |
 
-## Run locally
+## Run checks
 
-From the repository root, install the dependencies and run the checks:
+From the repository root, run the checks:
 
 ```bash
-python -m pip install -e '.[research,web]'
 python -m unittest discover -s tests -q
 ```
 
-The Qwen demo also needs the CivilComments CSVs in `civil_comments_data/` and the trained SAE in `results/qwen3_civilcomments/sae/`. Those large data and weight files are excluded from Git. With them available, start the demo with:
-
-```bash
-python -m qwen3_civilcomments.web_app
-```
-
-See the [Qwen guide](qwen3_civilcomments/README.md) for dependency versions, commands, and checkpoint details. The demo's saved examples show selected Qwen answer changes; they are not an accuracy estimate.
+See the [Qwen guide](qwen3_civilcomments/README.md) for training and analysis commands. The demo's saved examples show selected Qwen answer changes; they are not an accuracy estimate.
