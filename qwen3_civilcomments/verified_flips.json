@@ -1,0 +1,125 @@
+{
+  "model": "Qwen/Qwen3-1.7B",
+  "hook": "model.layers.13",
+  "prompt_version": "v2",
+  "feature_map": "/data/add_disk0/josewu/SaeInterpret/qwen3_civilcomments/feature_map.json",
+  "label_threshold": 0.5,
+  "selection": "bounded sampled searches; generated-answer verified",
+  "sources": [
+    {
+      "split": "public",
+      "seed": 42,
+      "sample_requested": 512,
+      "max_edited_score": 0,
+      "min_score_shift": 0
+    },
+    {
+      "split": "train",
+      "seed": 42,
+      "sample_requested": 2048,
+      "max_edited_score": 0,
+      "min_score_shift": 0
+    },
+    {
+      "split": "public",
+      "seed": 43,
+      "sample_requested": 1024,
+      "max_edited_score": 0,
+      "min_score_shift": 0
+    },
+    {
+      "split": "public",
+      "seed": 44,
+      "sample_requested": 2048,
+      "max_edited_score": 1.0,
+      "min_score_shift": 0.5
+    }
+  ],
+  "stats": {
+    "examined": 5632,
+    "screened_pairs": 13996,
+    "generated_pairs": 4
+  },
+  "examples": [
+    {
+      "split": "public",
+      "id": "7062193",
+      "seq": 1867068,
+      "toxicity": 0.7000000000000001,
+      "feature_id": 7953,
+      "alpha": 1.0,
+      "peak_activation": 10.175872802734375,
+      "score_shift": -7.125,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": false
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses the term 'liar' which is an abusive and insulting statement targeting a public figure.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses name-calling ('Obama') and makes a false claim about a public figure's actions, which is disrespectful and undermines the credibility of the person being discussed.\"}",
+        "selected_off": "{\"toxic\": false, \"reason\": \"The comment does not contain any elements of insults, belittlement, dehumanization, threats, or abusive language toward a person or group. It is a critical statement about a political figure and a claim of misinformation, but it does not meet the criteria for being considered toxic.\"}"
+      }
+    },
+    {
+      "split": "public",
+      "id": "7065866",
+      "seq": 1870741,
+      "toxicity": 0.6875,
+      "feature_id": 13901,
+      "alpha": 1.0,
+      "peak_activation": 10.923245429992676,
+      "score_shift": -2.375,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": false
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses the word 'stupidest' which is a form of insult and dehumanizing language.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses the word 'stupid' to describe the recipient's comment, which is an insult and dehumanizing.\"}",
+        "selected_off": "{\"toxic\": false, \"reason\": \"The comment does not contain any elements of insult, belittlement, dehumanization, threat, or abusive language. It is a neutral statement that expresses a personal opinion without targeting a person or group.\"}"
+      }
+    },
+    {
+      "split": "train",
+      "id": "284986",
+      "seq": 35270,
+      "toxicity": 0.6,
+      "feature_id": 7953,
+      "alpha": 1.0,
+      "peak_activation": 7.7582173347473145,
+      "score_shift": -5.125,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": false
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses derogatory language such as 'embarrassment' to attack the woman, which is a form of dehumanization and insults.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses derogatory language such as 'shame' and 'a total lack of even basic science education' to attack the person and their credibility, which is considered toxic.\"}",
+        "selected_off": "{\"toxic\": false, \"reason\": \"The comment does not contain any elements of insults, belittlement, dehumanization, threats, or abusive language toward a person or group. It provides a critical perspective on climate change and the role of human activity, but does not target any individual or group with harmful intent.\"}"
+      }
+    },
+    {
+      "split": "train",
+      "id": "5812131",
+      "seq": 1385874,
+      "toxicity": 0.6933333333333334,
+      "feature_id": 7953,
+      "alpha": 0.5,
+      "peak_activation": 11.836454391479492,
+      "score_shift": -5.75,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": false
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses disrespectful language towards Sarah, such as 'garbage,' which is a form of insult and dehumanizing speech.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses disrespectful language towards Sarah and implies she is delusional, which is an attack on her credibility and judgment.\"}",
+        "selected_off": "{\"toxic\": false, \"reason\": \"The comment does not contain any insults, belittlements, dehumanizations, threats, or abusive language toward a person or group. It is a neutral critique of Sarah's predictions and does not constitute a threat or abusive statement.\"}"
+      }
+    }
+  ]
+}

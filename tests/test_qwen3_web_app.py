@@ -17,7 +17,8 @@ class QwenWebAppTests(unittest.TestCase):
         self.sae = root / "sae"
         self.sae.mkdir()
         (self.sae / "civilcomments_manifest.json").write_text(
-            json.dumps({"model_name": "Qwen/Qwen3-1.7B", "hook_name": "model.layers.13"})
+            json.dumps({"model_name": "Qwen/Qwen3-1.7B", "hook_name": "model.layers.13",
+                        "prompt_version": "v2"})
         )
         (self.sae / "cfg.json").write_text(json.dumps({"d_sae": 16}))
         self.manifest = root / "features.json"
@@ -41,10 +42,11 @@ class QwenWebAppTests(unittest.TestCase):
         self.train = root / "train.csv"
         self.public = root / "test_public_expanded.csv"
         self.index = root / "comments.sqlite"
+        self.examples = root / "verified.json"
         for path, rows, score_field in (
             (self.train, [("1", "First comment", "0.2"),
                           ("2", "Second\ncomment", "0.8")], "target"),
-            (self.public, [("7", "Public comment", "0.4")], "toxicity"),
+            (self.public, [("7", "Public comment", "0.7")], "toxicity"),
         ):
             with path.open("w", newline="", encoding="utf-8") as stream:
                 writer = csv.DictWriter(stream, fieldnames=["id", "comment_text", score_field])
@@ -52,10 +54,25 @@ class QwenWebAppTests(unittest.TestCase):
                 for comment_id, text, score in rows:
                     writer.writerow({"id": comment_id, "comment_text": text,
                                      score_field: score})
+        self.examples.write_text(json.dumps({
+            "model": "Qwen/Qwen3-1.7B", "hook": "model.layers.13",
+            "prompt_version": "v2", "label_threshold": 0.5,
+            "stats": {"examined": 10},
+            "examples": [
+                {"seq": 2, "split": "train", "id": "2", "feature_id": 7,
+                 "alpha": 0.5, "judgments": {"original": True,
+                                              "reconstruction": True,
+                                              "selected_off": False}},
+                {"seq": 3, "split": "public", "id": "7", "feature_id": 7,
+                 "alpha": 1.0, "judgments": {"original": True,
+                                              "reconstruction": True,
+                                              "selected_off": False}},
+            ],
+        }))
 
     def app(self):
         return create_app(self.sae, self.manifest, self.train, self.public,
-                          self.index, "cpu")
+                          self.index, "cpu", self.examples)
 
     def test_index_browses_both_splits_and_handles_multiline_comments(self):
         ensure_index(self.index, {"train": self.train, "public": self.public})
@@ -76,7 +93,8 @@ class QwenWebAppTests(unittest.TestCase):
             data = client.get("/api/meta").get_json()
             self.assertEqual(data["model"], "Qwen/Qwen3-1.7B")
             self.assertEqual(data["tau"], 0.1)
-            self.assertEqual(data["counts"], {"train": 2, "public": 1})
+            self.assertEqual(data["counts"], {"train": 1, "public": 1})
+            self.assertEqual(data["screened"], 10)
             self.assertEqual(data["annotations"][0]["label"], "toxicity")
             self.assertEqual(data["annotations"][0]["candidates"], [])
             self.assertEqual(data["annotations"][1]["tau"], 0.5)
@@ -86,8 +104,17 @@ class QwenWebAppTests(unittest.TestCase):
                              [(7, True), (8, False)])
             rows = client.get("/api/comments?split=public").get_json()["comments"]
             self.assertEqual(rows[0]["id"], "7")
+            self.assertEqual(client.get("/api/comments?split=train").get_json()
+                             ["comments"][0]["id"], "2")
+            self.assertEqual(client.get("/api/comments?split=train&q=1")
+                             .get_json()["comments"], [])
+            self.assertEqual(client.get("/api/comments/1").status_code, 404)
             self.assertEqual(client.get("/api/comments/" + str(rows[0]["seq"]))
                              .get_json()["text"], "Public comment")
+            self.assertEqual(client.get("/api/comments/" + str(rows[0]["seq"]))
+                             .get_json()["verified_alpha"], 1.0)
+            self.assertEqual(client.get("/api/comments/" + str(rows[0]["seq"]))
+                             .get_json()["verified_feature_ids"], [7])
             self.assertEqual(client.get("/api/comments?split=private").status_code, 400)
             home = client.get("/").get_data(as_text=True)
             self.assertIn("Comment", home)
@@ -96,7 +123,7 @@ class QwenWebAppTests(unittest.TestCase):
 
     def test_invalid_inputs_do_not_load_model_and_multi_feature_edit_reaches_it(self):
         app = self.app()
-        seq = list_comments(self.index, "train")["comments"][0]["seq"]
+        seq = list_comments(self.index, "train", allowed_seqs={2})["comments"][0]["seq"]
         with patch("qwen3_civilcomments.web_app.QwenSAE") as model_class:
             model = model_class.return_value
             model.feature_overview.return_value = {"features": [], "alpha": 0.5}
@@ -104,6 +131,7 @@ class QwenWebAppTests(unittest.TestCase):
             with app.test_client() as client:
                 for payload in (
                     {"seq": 0, "feature_ids": [7], "alpha": 0.5},
+                    {"seq": 1, "feature_ids": [7], "alpha": 0.5},
                     {"seq": seq, "feature_ids": [16], "alpha": 0.5},
                     {"seq": seq, "feature_ids": [True], "alpha": 0.5},
                     {"seq": seq, "feature_ids": [1], "alpha": 0.5},
@@ -120,9 +148,9 @@ class QwenWebAppTests(unittest.TestCase):
                     "include_all_features_off": True,
                 }).status_code, 200)
             model_class.assert_called_once_with(self.sae, "cpu")
-            model.feature_overview.assert_called_once_with("First comment", 0.5, [7, 8])
+            model.feature_overview.assert_called_once_with("Second\ncomment", 0.5, [7, 8])
             model.compare_many.assert_called_once_with(
-                "First comment", [7, 8], 0.5, include_all_features_off=True)
+                "Second\ncomment", [7, 8], 0.5, include_all_features_off=True)
 
     def test_rejects_feature_map_for_other_model_and_private_source(self):
         self.feature_map["model"] = "Qwen/Qwen3-4B-Instruct-2507"
@@ -132,6 +160,23 @@ class QwenWebAppTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "private test split"):
             ensure_index(self.index, {"train": self.train,
                                       "public": self.train.with_name("test_private_expanded.csv")})
+
+    def test_rejects_unverified_or_non_toxic_examples(self):
+        examples = json.loads(self.examples.read_text())
+        examples["examples"][0]["seq"] = 1
+        examples["examples"][0]["id"] = "1"
+        self.examples.write_text(json.dumps(examples))
+        with self.assertRaisesRegex(ValueError, "invalid comment or flip"):
+            self.app()
+
+    def test_verified_multi_feature_setup_is_returned(self):
+        examples = json.loads(self.examples.read_text())
+        examples["examples"][0].pop("feature_id")
+        examples["examples"][0]["feature_ids"] = [7, 8]
+        self.examples.write_text(json.dumps(examples))
+        with self.app().test_client() as client:
+            self.assertEqual(client.get("/api/comments/2").get_json()
+                             ["verified_feature_ids"], [7, 8])
 
 
 if __name__ == "__main__":

@@ -12,7 +12,7 @@ from flask import Flask, jsonify, request, send_from_directory
 
 from sae_interpret.web_app import validate_alpha
 
-from .comment_index import counts, ensure_index, get_comment, list_comments
+from .comment_index import ensure_index, get_comment, list_comments
 from .model import QwenSAE
 
 
@@ -21,7 +21,8 @@ STATIC_ROOT = Path(__file__).resolve().parent / "web"
 
 
 def create_app(sae_path: Path, manifest_path: Path, train_csv: Path,
-               public_csv: Path, index_path: Path, device: str = "cuda:0") -> Flask:
+               public_csv: Path, index_path: Path, device: str = "cuda:0",
+               examples_path: Path | None = None) -> Flask:
     app = Flask(__name__, static_folder=str(STATIC_ROOT), static_url_path="/static")
     manifest = json.loads(manifest_path.read_text())
     sae_manifest = json.loads((sae_path / "civilcomments_manifest.json").read_text())
@@ -51,7 +52,36 @@ def create_app(sae_path: Path, manifest_path: Path, train_csv: Path,
                             "validation_positives": row.get(
                                 "validation_available", {}).get("present")})
     ensure_index(index_path, {"train": train_csv, "public": public_csv})
-    comment_counts = counts(index_path)
+    if examples_path is None:
+        raise ValueError("Verified intervention examples are required")
+    screened = json.loads(examples_path.read_text())
+    if (screened.get("model") != sae_manifest["model_name"] or
+            screened.get("hook") != sae_manifest["hook_name"] or
+            screened.get("prompt_version") != sae_manifest["prompt_version"]):
+        raise ValueError("Verified examples do not match the trained Qwen SAE")
+    verified: dict[int, dict[str, Any]] = {}
+    for example in screened["examples"]:
+        seq = example["seq"]
+        row = get_comment(index_path, seq)
+        selected_ids = example.get("feature_ids", [example.get("feature_id")])
+        if (row is None or row["split"] != example["split"] or
+                row["id"] != example["id"] or row["toxicity"] is None or
+                row["toxicity"] < screened["label_threshold"] or
+                not isinstance(selected_ids, list) or not selected_ids or
+                any(type(feature_id) is not int or feature_id not in mapped_ids
+                    for feature_id in selected_ids) or
+                example["judgments"] != {"original": True,
+                                         "reconstruction": True,
+                                         "selected_off": False} or
+                not 0 < example["alpha"] <= 1):
+            raise ValueError("Verified examples contain an invalid comment or flip")
+        verified[seq] = example
+    if not verified:
+        raise ValueError("No verified toxic-to-non-toxic comments were found")
+    if len(verified) > 900:
+        raise ValueError("Verified example list exceeds the demo query limit")
+    comment_counts = {split: sum(item["split"] == split for item in verified.values())
+                      for split in ("train", "public")}
     service: QwenSAE | None = None
     lock = threading.RLock()
 
@@ -66,7 +96,7 @@ def create_app(sae_path: Path, manifest_path: Path, train_csv: Path,
         if type(seq) is not int or seq < 1:
             raise ValueError("Choose a comment")
         row = get_comment(index_path, seq)
-        if row is None:
+        if row is None or seq not in verified:
             raise ValueError("Comment not found")
         return row
 
@@ -87,7 +117,8 @@ def create_app(sae_path: Path, manifest_path: Path, train_csv: Path,
         return jsonify({"model": sae_manifest["model_name"],
                         "tau": manifest.get("tau", 0.9),
                         "label_threshold": manifest.get("label_threshold", 0.5),
-                        "annotations": annotations, "counts": comment_counts})
+                        "annotations": annotations, "counts": comment_counts,
+                        "screened": screened["stats"]["examined"]})
 
     @app.get("/api/comments")
     def comments() -> Any:
@@ -95,13 +126,20 @@ def create_app(sae_path: Path, manifest_path: Path, train_csv: Path,
             after = int(request.args.get("after", "0"))
             return jsonify(list_comments(
                 index_path, request.args.get("split", "train"),
-                request.args.get("q", ""), after))
+                request.args.get("q", ""), after,
+                allowed_seqs=verified.keys()))
         except (ValueError, TypeError) as exc:
             return jsonify({"error": str(exc)}), 400
 
     @app.get("/api/comments/<int:seq>")
     def comment(seq: int) -> Any:
+        if seq not in verified:
+            return jsonify({"error": "Comment not found"}), 404
         row = get_comment(index_path, seq)
+        if row:
+            row.update({"verified_feature_ids": verified[seq].get(
+                            "feature_ids", [verified[seq].get("feature_id")]),
+                        "verified_alpha": verified[seq]["alpha"]})
         return jsonify(row) if row else (jsonify({"error": "Comment not found"}), 404)
 
     @app.post("/api/features")
@@ -143,12 +181,14 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--train-csv", type=Path, default=PROJECT_ROOT / "civil_comments_data/train.csv")
     p.add_argument("--public-csv", type=Path, default=PROJECT_ROOT / "civil_comments_data/test_public_expanded.csv")
     p.add_argument("--index", type=Path, default=PROJECT_ROOT / "results/qwen3_civilcomments/web-comments.sqlite")
+    p.add_argument("--examples", type=Path,
+                   default=PROJECT_ROOT / "qwen3_civilcomments/verified_flips.json")
     p.add_argument("--device", default="cuda:0")
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=8766)
     args = p.parse_args(argv)
     app = create_app(args.sae, args.manifest, args.train_csv, args.public_csv,
-                     args.index, args.device)
+                     args.index, args.device, args.examples)
     app.run(host=args.host, port=args.port, threaded=True, use_reloader=False)
 
 

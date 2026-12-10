@@ -116,8 +116,37 @@ the ignored analysis outputs; the demo follows DeBiasLens's top-one selection.
 These are exploratory associations, not proven causal features. See
 [ANALYSIS.md](ANALYSIS.md#lower-threshold-follow-up) for the measurements.
 
-Choose any training or public comment in the searchable browser, then select
-one or more mapped candidates. Shading means zeroing that candidate shifted
+The demo's comment picker contains only screened comments whose dataset
+toxicity score is at least 0.5 and whose generated Qwen answers changed from
+toxic under both the original model and SAE control to non-toxic after a
+mapped feature was turned off. Selecting a comment preselects the verified
+feature and strength. The search is bounded; this is a set of examples, not an
+exhaustive list of all effective interventions. You can still change the
+selection, but the flip is only verified for the saved setting.
+
+The four saved examples and search totals are reported in
+[ANALYSIS.md](ANALYSIS.md#verified-generated-answer-examples). To repeat one
+bounded screen and merge its output, first build the comment index by starting
+the demo once, then run:
+
+```bash
+python -m qwen3_civilcomments.find_flips \
+  --sae "$QWEN_RESULTS/sae" \
+  --manifest qwen3_civilcomments/feature_map.json \
+  --index "$QWEN_RESULTS/web-comments.sqlite" \
+  --split public --sample 512 --seed 42 \
+  --output "$QWEN_RESULTS/verified-public-flips.json"
+
+python -m qwen3_civilcomments.merge_flips \
+  --input "$QWEN_RESULTS/verified-public-flips.json" \
+  --output qwen3_civilcomments/verified_flips.json
+```
+
+The tracked four-example file merges four screens; their splits, seeds, sample
+sizes, and score-screen settings are recorded in that file. Each saved example
+is checked by generating full original, SAE-control, and feature-off answers.
+
+Shading means zeroing that candidate shifted
 the model's immediate toxicity score by at least 0.05 log odds; it does not
 promise a changed final answer. Compare the original answer, SAE reconstruction
 with no features removed, selected candidates removed, and optionally all SAE

@@ -7,6 +7,7 @@ import json
 import os
 import sqlite3
 import tempfile
+from collections.abc import Collection
 from pathlib import Path
 from typing import Any
 
@@ -102,7 +103,8 @@ def counts(path: Path) -> dict[str, int]:
 
 
 def list_comments(path: Path, split: str, query: str = "", after: int = 0,
-                  limit: int = PAGE_SIZE) -> dict[str, Any]:
+                  limit: int = PAGE_SIZE,
+                  allowed_seqs: Collection[int] | None = None) -> dict[str, Any]:
     if split not in SPLITS:
         raise ValueError("Choose train or public comments")
     if not isinstance(after, int) or after < 0:
@@ -112,9 +114,14 @@ def list_comments(path: Path, split: str, query: str = "", after: int = 0,
         raise ValueError("Search is too long")
     if not 1 <= limit <= 100:
         raise ValueError("Invalid page size")
+    if allowed_seqs is not None and not allowed_seqs:
+        return {"comments": [], "next_after": None}
     sql = ("SELECT seq, comment_id, text, toxicity FROM comments "
            "WHERE split = ? AND seq > ?")
     parameters: list[Any] = [split, after]
+    if allowed_seqs is not None:
+        sql += " AND seq IN (" + ",".join("?" for _ in allowed_seqs) + ")"
+        parameters.extend(sorted(allowed_seqs))
     if query:
         if query.isdecimal():
             sql += " AND comment_id = ?"

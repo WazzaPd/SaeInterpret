@@ -217,6 +217,10 @@ async function chooseComment(seq) {
     const row = await api("/api/comments/" + seq);
     if (requestId !== featureRequest) return;
     comment = row;
+    for (const featureId of row.verified_feature_ids) chosen.add(featureId);
+    ui.alpha.value = row.verified_alpha;
+    ui.alphaValue.value = Number(row.verified_alpha).toFixed(2);
+    ui.allOff.checked = false;
     ui.chosen.hidden = false;
     ui.commentMeta.textContent = (row.split === "train" ? "Train" : "Public") +
       " · " + row.id + (row.toxicity === null ? "" : " · toxicity " + row.toxicity.toFixed(2));
@@ -306,8 +310,11 @@ api("/api/meta").then((data) => {
   meta = data;
   ui.featureNote.textContent = Math.round(data.tau * 100) +
     "% firing rule · Shaded = larger score shift.";
-  ui.split.append(option("train", "Train · " + data.counts.train.toLocaleString()));
-  ui.split.append(option("public", "Public · " + data.counts.public.toLocaleString()));
-  ui.split.value = "train";
+  for (const split of ["train", "public"]) {
+    if (data.counts[split]) {
+      ui.split.append(option(split, labelName(split) + " · " + data.counts[split]));
+    }
+  }
+  ui.split.hidden = ui.split.options.length < 2;
   loadComments();
 }).catch((error) => status(error.message, true));
