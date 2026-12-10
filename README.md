@@ -1,19 +1,19 @@
 # SAE Interpret
 
-## Website demo
+## Run the website demo
 
-The [website source](qwen3_civilcomments/web/) and [server](qwen3_civilcomments/web_app.py) are in this repository. This is a local GPU demo, not a GitHub Pages site.
-
-The CivilComments CSVs and trained SAE weights are excluded from Git. To run the demo, place them in `civil_comments_data/` and `results/qwen3_civilcomments/sae/`.
-
-On a machine with those files, from the repository root:
+On `bigrod`, paste this into a terminal:
 
 ```bash
-python -m pip install -e '.[research,web]' 'transformers==5.24.1' 'accelerate==1.16.0'
-python -m qwen3_civilcomments.web_app
+cd /data/add_disk0/josewu/SaeInterpret
+HF_HOME=/data/add_disk0/josewu/.cache/sae-qwen17-hf \
+  /home/josewu/sae_interpret/.venv/bin/python -m qwen3_civilcomments.web_app \
+  --host 127.0.0.1 --port 8766 --device cuda:0
 ```
 
-Open `http://localhost:8766/`. The demo uses the completed standard SAE.
+Open `http://localhost:8766/`. Choose a comment, check the features to turn off, then click **Compare**. Press `Ctrl+C` in the terminal to stop the server.
+
+The [website source](qwen3_civilcomments/web/) and [server](qwen3_civilcomments/web_app.py) are in this repository. The demo uses the completed standard SAE. It needs `civil_comments_data/train.csv`, `civil_comments_data/test_public_expanded.csv`, and `results/qwen3_civilcomments/sae/` on the server; those data and weight files are excluded from Git. A fresh clone must supply them before the demo can run.
 
 ## About the project
 
