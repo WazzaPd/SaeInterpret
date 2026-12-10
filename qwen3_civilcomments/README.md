@@ -195,7 +195,9 @@ Qwen3-1.7B layer, v2 prompt, and unlabeled training comments. Its nested
 dictionary widths are 2,048, 4,096, 8,192, and 16,384, with a target of 32
 active latents per token. This uses a different sparsity mechanism from the
 original ReLU/L1 SAE, so compare reconstruction and feature quality with that
-change in mind.
+change in mind. The per-level dead-latent auxiliary loss is enabled with
+coefficient 1.0; it encourages inactive latents in each width group to
+reconstruct that group's residual error.
 
 The two-GPU launcher places Qwen on GPU 0 and the SAE on GPU 1. SAE Lens
 prefetches activations, overlapping the two jobs. It does not use distributed

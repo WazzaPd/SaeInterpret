@@ -127,6 +127,8 @@ def main(argv: list[str] | None = None) -> None:
         "shuffle_buffer": args.shuffle_buffer,
         "expansion_factor": args.expansion_factor,
         "matryoshka_widths": widths, "k": args.k,
+        "auxiliary_loss": "matryoshka_per_level",
+        "aux_loss_coefficient": 1.0,
         "llm_device": args.llm_device, "sae_device": args.sae_device,
         "prefetch_batches": args.prefetch_batches,
     }
@@ -155,6 +157,8 @@ def main(argv: list[str] | None = None) -> None:
         sae=MatryoshkaBatchTopKTrainingSAEConfig(
             d_in=d_in, d_sae=d_sae, k=args.k,
             matryoshka_widths=widths,
+            use_matryoshka_aux_loss=True,
+            aux_loss_coefficient=1.0,
             apply_b_dec_to_input=True,
             normalize_activations="expected_average_only_in",
         ),
