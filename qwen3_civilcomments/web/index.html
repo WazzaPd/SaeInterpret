@@ -25,8 +25,19 @@
         <button id="next-page" type="button">Next</button>
       </div>
       <div id="chosen-comment" hidden>
-        <p id="comment-meta" class="muted"></p>
+        <div class="comment-heading">
+          <p id="comment-meta" class="muted"></p>
+          <button id="edit-comment" type="button">Edit</button>
+          <button id="reset-comment" type="button" hidden>Reset</button>
+        </div>
         <div id="comment-text" class="comment-text" aria-label="Comment feature activation heatmap"></div>
+        <div id="comment-editor" hidden>
+          <textarea id="comment-input" class="comment-text" rows="5" maxlength="3000" aria-label="Edit comment"></textarea>
+          <div class="editor-actions">
+            <button id="apply-comment" type="button">Apply</button>
+            <button id="cancel-edit" type="button">Cancel</button>
+          </div>
+        </div>
         <div id="heatmap-key" class="heatmap-key muted" hidden>
           <span>Low</span><span class="gradient-key" aria-hidden="true"></span><span>High activity</span>
           <span>· Activity, not toxic words</span>

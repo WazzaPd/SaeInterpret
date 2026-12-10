@@ -98,6 +98,11 @@ def create_app(sae_path: Path, manifest_path: Path, train_csv: Path,
         row = get_comment(index_path, seq)
         if row is None or seq not in verified:
             raise ValueError("Comment not found")
+        if "text" in data:
+            text = data["text"]
+            if not isinstance(text, str) or not text.strip() or len(text) > 3000:
+                raise ValueError("Comment must contain 1–3000 characters")
+            row["text"] = text
         return row
 
     def selected_features(data: dict[str, Any]) -> list[int]:

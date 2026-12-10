@@ -31,8 +31,12 @@ button:disabled { opacity: .5; cursor: default; }
 #clear-features { margin-top: 8px; }
 .pager { justify-content: flex-end; margin-top: 8px; }
 .muted, small { color: #666; font-size: .85rem; }
-#comment-meta { margin: 12px 0 6px; }
+.comment-heading { display: flex; align-items: center; gap: 8px; margin: 12px 0 6px; }
+#comment-meta { margin: 0; flex: 1; }
+.comment-heading button { padding: 4px 8px; }
 .comment-text { white-space: pre-wrap; overflow-wrap: anywhere; padding: 12px; border: 1px solid #ddd; border-radius: 4px; max-height: 300px; overflow-y: auto; }
+textarea.comment-text { display: block; width: 100%; min-height: 110px; resize: vertical; font: inherit; color: inherit; background: #fff; }
+.editor-actions { display: flex; gap: 8px; margin-top: 8px; }
 .heatmap-key { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
 .gradient-key { width: 64px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #fff, #ff7650); border: 1px solid #ddd; }
 .strength { min-width: 220px; flex: 1; }
