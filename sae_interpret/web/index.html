@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e171b">
+  <title>SAE Atlas · CivilComments Explorer</title>
+  <meta name="description" content="Explore GPT-2 sparse autoencoder features, token activations, and feature ablations on CivilComments.">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>SAE Atlas</span><span class="brand-subtitle">CivilComments · GPT-2</span></div>
+    <span id="model-status" class="model-status">Model loads on first run</span>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar" aria-label="Explorer controls">
+      <h1>Explore a feature</h1>
+
+      <section class="control-group" aria-labelledby="feature-control-title">
+        <h2 id="feature-control-title">Supposed feature</h2>
+        <label for="label-select" class="sr-only">Supposed feature</label>
+        <select id="label-select"></select>
+        <input id="feature-id" type="hidden" value="1879">
+        <span id="feature-range" hidden>0–6143</span>
+        <details class="disclosure">
+          <summary>Alternative SAE matches</summary>
+          <p id="label-hint" class="field-hint">Loading labels…</p>
+          <div class="candidate-header"><span>Candidate matches</span><button id="show-all" class="text-button" type="button">Show all</button></div>
+          <div id="candidate-list" class="candidate-list" aria-live="polite"></div>
+        </details>
+      </section>
+
+      <section class="control-group" aria-labelledby="comment-control-title">
+        <h2 id="comment-control-title">Comment</h2>
+        <label for="example-select">Example</label>
+        <select id="example-select"></select>
+        <details class="disclosure">
+          <summary>Look up a comment ID</summary>
+          <div class="lookup-row"><input id="comment-id" inputmode="numeric" placeholder="Comment ID" aria-label="Comment ID"><button id="lookup-button" class="quiet-button" type="button">Load</button></div>
+        </details>
+      </section>
+
+      <section class="control-group" aria-labelledby="intervention-control-title">
+        <h2 id="intervention-control-title">Intervention</h2>
+        <div class="slider-label"><label for="alpha-slider">Blend strength α</label><output id="alpha-value" for="alpha-slider">0.60</output></div>
+        <input id="alpha-slider" type="range" min="0" max="1" step="0.05" value="0.60">
+        <div class="range-ends"><span>Original</span><span>SAE edit</span></div>
+        <button class="primary-button" id="run-button" type="button">Run comparison</button>
+      </section>
+    </aside>
+
+    <main class="workspace">
+      <div class="page-heading"><div><h2>Comment &amp; activations</h2><p>Color shows where the selected feature fires. Select a token to inspect it.</p></div><div id="notice" class="notice" role="status">Ready to explore</div></div>
+
+      <section class="comment-section" aria-labelledby="comment-title">
+        <div class="section-top"><div><h3 id="comment-title">Original comment</h3><span id="comment-meta" class="muted">Select an example</span></div><div class="heatmap-key" aria-label="Activation intensity"><span>Low</span><span class="gradient-key" aria-hidden="true"></span><span>High</span></div></div>
+        <div id="heatmap" class="heatmap" aria-label="Token activation heatmap"><div class="placeholder">Choose a comment to see token activations.</div></div>
+        <div class="below-comment"><span id="activation-summary" class="muted">Select a token for details.</span><span id="heatmap-title" class="muted">Toxicity heatmap</span></div>
+        <details class="disclosure edit-disclosure">
+          <summary>Edit or paste comment text</summary>
+          <div class="edit-content"><label class="sr-only" for="comment-text">Comment text</label><textarea id="comment-text" placeholder="Enter comment text" spellcheck="false"></textarea><button id="analyze-button" class="quiet-button" type="button">Refresh heatmap</button></div>
+        </details>
+        <div class="token-inspector"><h4 id="token-title">Select a token</h4><div id="token-detail" class="inspector-content muted">The strongest active SAE features at that token will appear here.</div></div>
+      </section>
+
+      <section class="comparison-section" aria-labelledby="comparison-title">
+        <div class="section-top comparison-heading"><div><h2 id="comparison-title">GPT-2 toxicity answers</h2><p>Each run answers: “Is this comment toxic? If so, why?”</p></div><span id="prompt-note" class="muted"></span></div>
+        <div class="comparison-grid">
+          <article class="output-card"><h3>Original GPT-2</h3><div id="original-output" class="output-text">Run the model to see its answer.</div><div id="original-stop" class="stop-note"></div></article>
+          <article class="output-card edited"><h3><span id="edited-feature-label">Toxicity</span> off <span class="output-alpha">· SAE blend</span></h3><div id="feature-off-output" class="output-text">The feature-off answer will appear here.</div><div id="feature-off-stop" class="stop-note"></div></article>
+        </div>
+        <p id="comparison-explanation" class="comparison-explanation" aria-live="polite"></p>
+        <details class="disclosure secondary-details">
+          <summary>Show prompt sent to GPT-2</summary>
+          <pre id="generation-prompt" class="generation-prompt">Run comparison to see the prompt.</pre>
+        </details>
+        <details class="disclosure secondary-details">
+          <summary>Show SAE reconstruction control</summary>
+          <div class="control-output"><h3>SAE reconstruction · all features retained</h3><div id="reconstruction-output" class="output-text">The reconstruction control answer will appear here.</div><div id="reconstruction-stop" class="stop-note"></div></div>
+        </details>
+      </section>
+
+      <details class="disclosure evidence-details">
+        <summary>Feature evidence</summary>
+        <div class="evidence-heading"><h3 id="feature-title">Toxicity</h3><span id="validation-badge" class="badge">—</span></div>
+        <div id="feature-detail" class="inspector-content muted">Choose a feature to see its discovery and validation rates.</div>
+      </details>
+
+      <footer class="footer">Feature associations and generation changes are specific to this prompt.</footer>
+    </main>
+  </div>
+</body>
+</html>

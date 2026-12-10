@@ -53,6 +53,7 @@ def command_check(config: RunConfig) -> dict[str, Any]:
             groups[example.group] = groups.get(example.group, 0) + 1
     return {
         "model": config.model_name,
+        "model_class": config.model_class,
         "hook": config.hook_name,
         "compatibility_mode": config.compatibility_mode,
         "sae": config.sae_id or str(config.sae_local_path),
@@ -80,6 +81,7 @@ def command_diagnose(
     metrics = ("relative_reconstruction_l2", "next_token_kl", "active_features")
     result = {
         "model": config.model_name,
+        "model_class": config.model_class,
         "sae": config.sae_id or str(config.sae_local_path),
         "hook": config.hook_name,
         "compatibility_mode": config.compatibility_mode,
@@ -130,6 +132,7 @@ def command_discover(
     indices = torch.argsort(delta.abs(), descending=True)[:top_k].tolist()
     result = {
         "model": config.model_name,
+        "model_class": config.model_class,
         "sae": config.sae_id or str(config.sae_local_path),
         "hook": config.hook_name,
         "compatibility_mode": config.compatibility_mode,
@@ -172,6 +175,7 @@ def command_evaluate(
                 "prompt": example.prompt,
                 "fields": example.fields,
                 "model": config.model_name,
+                "model_class": config.model_class,
                 "sae": config.sae_id or str(config.sae_local_path),
                 "hook": config.hook_name,
                 "compatibility_mode": config.compatibility_mode,

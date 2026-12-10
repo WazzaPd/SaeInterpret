@@ -1,0 +1,17 @@
+{
+  "model": {
+    "name": "gpt2-small",
+    "class": "HookedTransformer",
+    "hook_name": "blocks.8.hook_resid_pre",
+    "compatibility_mode": false,
+    "device": "auto"
+  },
+  "sae": {
+    "local_path": "../results/civilcomments-sae"
+  },
+  "behavior": {
+    "class": "sae_interpret.behaviors.contrastive:ContrastiveCompletion",
+    "data_path": "number_agreement.jsonl",
+    "params": {"length_normalize": false}
+  }
+}

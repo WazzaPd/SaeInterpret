@@ -6,3 +6,4 @@ build/
 dist/
 results/
 .pytest_cache/
+civil_comments_data/

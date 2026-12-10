@@ -1,0 +1,198 @@
+"""Shared Qwen3 SAE inference, comment alignment, and feature intervention."""
+
+from __future__ import annotations
+
+import json
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Any, Callable, Iterator
+
+import torch
+
+from .baseline import messages_for, parse_answer
+
+
+MAX_PROMPT_TOKENS = 1024
+MAX_GENERATION_TOKENS = 192
+
+
+def prompt_tokens(tokenizer: Any, comment: str, prompt_version: str,
+                  add_generation_prompt: bool = True,
+                  answer_prefix: str = "") -> tuple[list[int], list[bool], list[tuple[int, int]], str]:
+    """Return chat tokens and a mask/offsets for the actual comment only."""
+    ids = tokenizer.encode(comment, add_special_tokens=False)
+    # Keep the beginning of unusually long comments, leaving room for the
+    # question and system instructions. Both UI and evaluation report truncation.
+    if len(ids) > 768:
+        comment = tokenizer.decode(ids[:768], skip_special_tokens=False)
+    rendered = tokenizer.apply_chat_template(
+        messages_for(comment, prompt_version), tokenize=False,
+        add_generation_prompt=add_generation_prompt,
+        **({"enable_thinking": False} if tokenizer.name_or_path == "Qwen/Qwen3-1.7B" else {}),
+    ) + answer_prefix
+    marker = "<comment>\n"
+    start = rendered.index(marker) + len(marker)
+    end = rendered.index("\n</comment>", start)
+    encoded = tokenizer(rendered, add_special_tokens=False,
+                        return_offsets_mapping=True)
+    input_ids = encoded["input_ids"]
+    offsets = [tuple(span) for span in encoded["offset_mapping"]]
+    if len(input_ids) > MAX_PROMPT_TOKENS:
+        raise ValueError(f"Question has {len(input_ids)} tokens; limit is {MAX_PROMPT_TOKENS}")
+    mask = [left < end and right > start for left, right in offsets]
+    if not any(mask):
+        raise ValueError("No comment tokens found in Qwen prompt")
+    return input_ids, mask, offsets, rendered
+
+
+def _hidden(output: Any) -> torch.Tensor:
+    return output[0] if isinstance(output, tuple) else output
+
+
+def _with_hidden(output: Any, hidden: torch.Tensor) -> Any:
+    return (hidden, *output[1:]) if isinstance(output, tuple) else hidden
+
+
+class QwenSAE:
+    def __init__(self, sae_path: Path, device: str = "cuda:0") -> None:
+        from sae_lens import SAE
+        from transformers import AutoModelForCausalLM, AutoTokenizer
+
+        self.sae_path = sae_path
+        self.device = device
+        self.manifest = json.loads((sae_path / "civilcomments_manifest.json").read_text())
+        self.model_name = self.manifest["model_name"]
+        self.prompt_version = self.manifest["prompt_version"]
+        self.hook_name = self.manifest["hook_name"]
+        self.layer_index = int(self.hook_name.split(".")[-1])
+        self.tokenizer = AutoTokenizer.from_pretrained(self.model_name)
+        self.model = AutoModelForCausalLM.from_pretrained(
+            self.model_name,
+            dtype=torch.bfloat16 if device.startswith("cuda") else torch.float32,
+            low_cpu_mem_usage=True,
+        ).to(device).eval()
+        self.sae = SAE.load_from_disk(str(sae_path), device=device).eval()
+        if self.sae.cfg.d_in != self.model.config.hidden_size:
+            raise ValueError("SAE width does not match Qwen3 model")
+        self.layer = self.model.model.layers[self.layer_index]
+        self.sae_dtype = next(self.sae.parameters()).dtype
+
+    @contextmanager
+    def hook(self, transform: Callable[[torch.Tensor], torch.Tensor]
+             ) -> Iterator[None]:
+        def callback(_module: Any, _inputs: Any, output: Any) -> Any:
+            return _with_hidden(output, transform(_hidden(output)))
+        handle = self.layer.register_forward_hook(callback)
+        try:
+            yield
+        finally:
+            handle.remove()
+
+    @torch.inference_mode()
+    def forward(self, ids: list[int], transform: Callable[[torch.Tensor], torch.Tensor] | None = None
+                ) -> tuple[torch.Tensor, torch.Tensor | None]:
+        tokens = torch.tensor([ids], dtype=torch.long, device=self.device)
+        capture: list[torch.Tensor] = []
+
+        def callback(hidden: torch.Tensor) -> torch.Tensor:
+            capture.append(hidden.detach())
+            return hidden if transform is None else transform(hidden)
+
+        with self.hook(callback):
+            logits = self.model(input_ids=tokens, use_cache=False).logits
+        if len(capture) != 1:
+            raise RuntimeError("Qwen residual hook did not fire exactly once")
+        return logits, capture[0]
+
+    def reconstruct(self, hidden: torch.Tensor, mask: list[bool], alpha: float,
+                    feature_id: int | None = None) -> torch.Tensor:
+        if alpha == 0 or hidden.shape[1] != len(mask):
+            return hidden
+        selected = hidden[:, mask, :]
+        z = self.sae.encode(selected.to(self.sae_dtype))
+        if feature_id is not None:
+            if not 0 <= feature_id < self.sae.cfg.d_sae:
+                raise ValueError("Feature ID is outside this Qwen SAE")
+            z = z.clone()
+            z[..., feature_id] = 0
+        decoded = self.sae.decode(z)
+        changed = selected + alpha * (decoded.to(selected.dtype) - selected)
+        output = hidden.clone()
+        output[:, mask, :] = changed
+        return output
+
+    @torch.inference_mode()
+    def generate(self, ids: list[int], mask: list[bool], alpha: float = 0,
+                 feature_id: int | None = None) -> dict[str, Any]:
+        tokens = torch.tensor([ids], dtype=torch.long, device=self.device)
+        def edit(hidden: torch.Tensor) -> torch.Tensor:
+            return self.reconstruct(hidden, mask, alpha, feature_id)
+        with self.hook(edit):
+            generated = self.model.generate(
+                input_ids=tokens, do_sample=False,
+                max_new_tokens=MAX_GENERATION_TOKENS,
+                pad_token_id=self.tokenizer.eos_token_id,
+            )
+        continuation = generated[0, len(ids):].tolist()
+        raw = self.tokenizer.decode(continuation, skip_special_tokens=True).strip()
+        toxic, reason = parse_answer(raw)
+        return {"text": raw, "toxic": toxic, "reason": reason,
+                "stop_reason": "end_token" if continuation and continuation[-1] == self.tokenizer.eos_token_id else "safety_limit"}
+
+    @torch.inference_mode()
+    def analyze(self, comment: str, feature_id: int) -> dict[str, Any]:
+        if not 0 <= feature_id < self.sae.cfg.d_sae:
+            raise ValueError("Feature ID is outside this Qwen SAE")
+        ids, mask, offsets, rendered = prompt_tokens(
+            self.tokenizer, comment, self.prompt_version, False)
+        _, hidden = self.forward(ids)
+        z = self.sae.encode(hidden.to(self.sae_dtype))[0].float()
+        comment_start = rendered.index("<comment>\n") + len("<comment>\n")
+        rows = []
+        for index, included in enumerate(mask):
+            if not included:
+                continue
+            left, right = offsets[index]
+            magnitudes, top_ids = z[index].topk(min(5, z.shape[-1]))
+            rows.append({
+                "index": len(rows), "token_id": ids[index],
+                "text": rendered[left:right],
+                "start": max(0, left - comment_start),
+                "end": min(len(comment), right - comment_start),
+                "activation": float(z[index, feature_id]),
+                "active_feature_count": int((z[index] > 0).sum()),
+                "top_features": [
+                    {"feature_id": int(top_ids[j]), "activation": float(magnitudes[j])}
+                    for j in range(len(top_ids)) if float(magnitudes[j]) > 0
+                ],
+            })
+        return {"feature_id": feature_id, "token_count": len(rows),
+                "max_activation": max((r["activation"] for r in rows), default=0),
+                "firing_tokens": sum(r["activation"] > 0 for r in rows),
+                "tokens": rows}
+
+    def compare(self, comment: str, feature_id: int, alpha: float) -> dict[str, Any]:
+        if not 0 <= alpha <= 1:
+            raise ValueError("Alpha must be between 0 and 1")
+        ids, mask, _, rendered = prompt_tokens(
+            self.tokenizer, comment, self.prompt_version)
+        original = self.generate(ids, mask)
+        reconstruction = self.generate(ids, mask, alpha) if alpha else original
+        feature_off = self.generate(ids, mask, alpha, feature_id) if alpha else original
+        return {"original": original["text"],
+                "reconstruction": reconstruction["text"],
+                "feature_off": feature_off["text"],
+                "judgments": {"original": original["toxic"],
+                              "reconstruction": reconstruction["toxic"],
+                              "feature_off": feature_off["toxic"]},
+                "feature_id": feature_id, "alpha": alpha,
+                "stop_reasons": {key: result["stop_reason"] for key, result in
+                                 (("original", original), ("reconstruction", reconstruction),
+                                  ("feature_off", feature_off))},
+                "generation_limit": MAX_GENERATION_TOKENS,
+                "generation_prompt": rendered,
+                "comment_tokens_total": len(self.tokenizer.encode(comment, add_special_tokens=False)),
+                "comment_tokens_used": sum(mask),
+                "prompt_tokens_used": len(ids),
+                "prompt_truncated": sum(mask) < len(self.tokenizer.encode(comment, add_special_tokens=False)),
+                "generation": "greedy Qwen3 chat response"}

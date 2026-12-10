@@ -20,6 +20,7 @@ class RunConfig:
     behavior_params: dict[str, Any]
     compatibility_mode: bool = False
     device: str = "auto"
+    model_class: str = "TransformerBridge"
 
     @classmethod
     def from_file(cls, path: str | Path) -> "RunConfig":
@@ -49,7 +50,12 @@ class RunConfig:
             behavior_params=behavior.get("params", {}),
             compatibility_mode=bool(model.get("compatibility_mode", False)),
             device=model.get("device", "auto"),
+            model_class=model.get("class", "TransformerBridge"),
         )
         if not result.behavior_class.count(":") == 1:
             raise ValueError("behavior.class must look like 'module:ClassName'")
+        if result.model_class not in ("TransformerBridge", "HookedTransformer"):
+            raise ValueError("model.class must be TransformerBridge or HookedTransformer")
+        if result.model_class == "HookedTransformer" and result.compatibility_mode:
+            raise ValueError("compatibility_mode applies only to TransformerBridge")
         return result
