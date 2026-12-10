@@ -104,12 +104,15 @@ the log odds of JSON `true` versus `false` after the answer prefix, comparing
 feature-off to the same-alpha full SAE reconstruction. One trained SAE supports
 all alpha values: `alpha * reconstruction + (1 - alpha) * original`.
 
-The minimal local demo shows only the first public-validation-passing feature
-for each identity-mention label. No toxicity feature passed the mapping rule.
-Choose a training example or paste a comment, then compare the original Qwen
-answer, the full SAE reconstruction control, and the selected feature turned
-off at the same edit strength. Token highlights show where that feature fires.
-The model loads only when you click **Compare**; close the app when finished.
+The local demo lists all 20 mapped label-feature pairs, marks which 15 passed
+public validation, and accepts any feature ID from the trained 16,384-latent
+SAE. Unmapped features have no validated interpretation. No toxicity feature
+passed the mapping rule. Choose a training example or paste a comment, then
+compare the original Qwen answer, the full SAE reconstruction control, and
+the selected feature turned off at the same edit strength. An optional fourth
+answer zeros every SAE feature activation; the SAE decoder bias remains.
+Token highlights show where the selected feature fires. The model loads only
+when you click **Compare**; close the app when finished.
 
 ```bash
 python -m qwen3_civilcomments.web_app \

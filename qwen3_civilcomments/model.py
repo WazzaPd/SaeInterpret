@@ -105,12 +105,15 @@ class QwenSAE:
         return logits, capture[0]
 
     def reconstruct(self, hidden: torch.Tensor, mask: list[bool], alpha: float,
-                    feature_id: int | None = None) -> torch.Tensor:
+                    feature_id: int | None = None,
+                    zero_all_features: bool = False) -> torch.Tensor:
         if alpha == 0 or hidden.shape[1] != len(mask):
             return hidden
         selected = hidden[:, mask, :]
         z = self.sae.encode(selected.to(self.sae_dtype))
-        if feature_id is not None:
+        if zero_all_features:
+            z = torch.zeros_like(z)
+        elif feature_id is not None:
             if not 0 <= feature_id < self.sae.cfg.d_sae:
                 raise ValueError("Feature ID is outside this Qwen SAE")
             z = z.clone()
@@ -123,10 +126,12 @@ class QwenSAE:
 
     @torch.inference_mode()
     def generate(self, ids: list[int], mask: list[bool], alpha: float = 0,
-                 feature_id: int | None = None) -> dict[str, Any]:
+                 feature_id: int | None = None,
+                 zero_all_features: bool = False) -> dict[str, Any]:
         tokens = torch.tensor([ids], dtype=torch.long, device=self.device)
         def edit(hidden: torch.Tensor) -> torch.Tensor:
-            return self.reconstruct(hidden, mask, alpha, feature_id)
+            return self.reconstruct(hidden, mask, alpha, feature_id,
+                                    zero_all_features=zero_all_features)
         with self.hook(edit):
             generated = self.model.generate(
                 input_ids=tokens, do_sample=False,
@@ -171,7 +176,8 @@ class QwenSAE:
                 "firing_tokens": sum(r["activation"] > 0 for r in rows),
                 "tokens": rows}
 
-    def compare(self, comment: str, feature_id: int, alpha: float) -> dict[str, Any]:
+    def compare(self, comment: str, feature_id: int, alpha: float,
+                include_all_features_off: bool = False) -> dict[str, Any]:
         if not 0 <= alpha <= 1:
             raise ValueError("Alpha must be between 0 and 1")
         ids, mask, _, rendered = prompt_tokens(
@@ -179,16 +185,17 @@ class QwenSAE:
         original = self.generate(ids, mask)
         reconstruction = self.generate(ids, mask, alpha) if alpha else original
         feature_off = self.generate(ids, mask, alpha, feature_id) if alpha else original
-        return {"original": original["text"],
-                "reconstruction": reconstruction["text"],
-                "feature_off": feature_off["text"],
-                "judgments": {"original": original["toxic"],
-                              "reconstruction": reconstruction["toxic"],
-                              "feature_off": feature_off["toxic"]},
+        responses = {"original": original, "reconstruction": reconstruction,
+                     "feature_off": feature_off}
+        if include_all_features_off:
+            responses["all_features_off"] = (
+                self.generate(ids, mask, alpha, zero_all_features=True)
+                if alpha else original
+            )
+        return {**{key: result["text"] for key, result in responses.items()},
+                "judgments": {key: result["toxic"] for key, result in responses.items()},
                 "feature_id": feature_id, "alpha": alpha,
-                "stop_reasons": {key: result["stop_reason"] for key, result in
-                                 (("original", original), ("reconstruction", reconstruction),
-                                  ("feature_off", feature_off))},
+                "stop_reasons": {key: result["stop_reason"] for key, result in responses.items()},
                 "generation_limit": MAX_GENERATION_TOKENS,
                 "generation_prompt": rendered,
                 "comment_tokens_total": len(self.tokenizer.encode(comment, add_special_tokens=False)),

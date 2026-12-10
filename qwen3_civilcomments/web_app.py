@@ -32,14 +32,13 @@ def create_app(sae_path: Path, manifest_path: Path, data_csv: Path,
     d_sae = json.loads((sae_path / "cfg.json").read_text())["d_sae"]
     features = []
     for label, row in manifest["results"].items():
-        candidate = next((candidate for candidate in row.get("candidates", [])
-                          if candidate.get("validation_passes_rule") is True), None)
-        if candidate is not None:
+        for candidate in row.get("candidates", []):
             features.append({"label": label, "feature_id": candidate["feature_id"],
-                             "validation": candidate["validation"]})
+                             "validated": candidate.get("validation_passes_rule") is True,
+                             "validation": candidate.get("validation")})
     if not features:
-        raise ValueError("No public-validation-passing features in the map")
-    supported_ids = {row["feature_id"] for row in features}
+        raise ValueError("No mapped features in the map")
+    features.sort(key=lambda row: (not row["validated"], row["label"], row["feature_id"]))
     valid_labels = {row["label"] for row in features}
     all_examples = (json.loads(examples_path.read_text()) if examples_path.is_file()
                     else build_examples(manifest, data_csv, examples_path))
@@ -61,8 +60,8 @@ def create_app(sae_path: Path, manifest_path: Path, data_csv: Path,
             selected = int(value)
         except (TypeError, ValueError) as exc:
             raise ValueError("Choose a valid SAE feature") from exc
-        if selected not in supported_ids:
-            raise ValueError("Choose one of the validated features")
+        if not 0 <= selected < d_sae:
+            raise ValueError(f"Feature ID must be from 0 to {d_sae - 1}")
         return selected
 
     @app.get("/")
@@ -94,8 +93,12 @@ def create_app(sae_path: Path, manifest_path: Path, data_csv: Path,
             text = validate_text(data.get("text"))
             selected = feature_id(data.get("feature_id"))
             alpha = validate_alpha(data.get("alpha"))
+            include_all = data.get("include_all_features_off", False)
+            if not isinstance(include_all, bool):
+                raise ValueError("All-features-off option must be true or false")
             with lock:
-                return jsonify(loaded().compare(text, selected, alpha))
+                return jsonify(loaded().compare(text, selected, alpha,
+                                                include_all_features_off=include_all))
         except (ValueError, TypeError) as exc:
             return jsonify({"error": str(exc)}), 400
 

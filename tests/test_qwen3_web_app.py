@@ -41,43 +41,52 @@ class QwenWebAppTests(unittest.TestCase):
         ]))
         self.csv = root / "unused.csv"
 
-    def test_meta_only_exposes_validated_first_feature_and_examples(self):
+    def test_meta_exposes_all_mapped_features_with_validation_status(self):
         app = create_app(self.sae, self.manifest, self.csv, self.examples, "cpu")
         with app.test_client() as client:
             response = client.get("/api/meta")
             self.assertEqual(response.status_code, 200)
             data = response.get_json()
             self.assertEqual(data["model"], "Qwen/Qwen3-1.7B")
-            self.assertEqual([(row["label"], row["feature_id"]) for row in data["features"]],
-                             [("black", 7)])
-            self.assertEqual([row["id"] for row in data["examples"]], ["1"])
+            self.assertEqual([(row["label"], row["feature_id"], row["validated"])
+                              for row in data["features"]],
+                             [("black", 7, True), ("black", 8, True),
+                              ("black", 4, False), ("toxicity", 3, False)])
+            self.assertEqual([row["id"] for row in data["examples"]], ["1", "2"])
             home = client.get("/").get_data(as_text=True)
             self.assertIn("Qwen3 1.7B SAE demo", home)
             self.assertNotIn("Qwen3 4B", home)
 
-    def test_invalid_inputs_do_not_load_model_and_valid_feature_reaches_it(self):
+    def test_invalid_inputs_do_not_load_model_and_any_feature_reaches_it(self):
         app = create_app(self.sae, self.manifest, self.csv, self.examples, "cpu")
         with patch("qwen3_civilcomments.web_app.QwenSAE") as model_class:
             model = model_class.return_value
             model.analyze.return_value = {"feature_id": 7, "tokens": []}
             model.compare.return_value = {"feature_id": 7, "alpha": 0.5}
             with app.test_client() as client:
-                for feature in (3, 4, 8, 16):
+                for feature in (-1, 16, True):
                     response = client.post("/api/analyze",
                                            json={"text": "Hello", "feature_id": feature})
                     self.assertEqual(response.status_code, 400)
                 response = client.post("/api/compare",
                                        json={"text": "Hello", "feature_id": 7, "alpha": 2})
                 self.assertEqual(response.status_code, 400)
+                response = client.post("/api/compare", json={
+                    "text": "Hello", "feature_id": 7, "alpha": 0.5,
+                    "include_all_features_off": "yes",
+                })
+                self.assertEqual(response.status_code, 400)
                 model_class.assert_not_called()
                 self.assertEqual(client.post("/api/analyze",
-                                             json={"text": "Hello", "feature_id": 7}).status_code, 200)
+                                             json={"text": "Hello", "feature_id": 12}).status_code, 200)
                 self.assertEqual(client.post("/api/compare",
-                                             json={"text": "Hello", "feature_id": 7,
-                                                   "alpha": 0.5}).status_code, 200)
+                                             json={"text": "Hello", "feature_id": 12,
+                                                   "alpha": 0.5,
+                                                   "include_all_features_off": True}).status_code, 200)
             model_class.assert_called_once_with(self.sae, "cpu")
-            model.analyze.assert_called_once_with("Hello", 7)
-            model.compare.assert_called_once_with("Hello", 7, 0.5)
+            model.analyze.assert_called_once_with("Hello", 12)
+            model.compare.assert_called_once_with(
+                "Hello", 12, 0.5, include_all_features_off=True)
 
     def test_rejects_feature_map_for_other_model(self):
         self.feature_map["model"] = "Qwen/Qwen3-4B-Instruct-2507"

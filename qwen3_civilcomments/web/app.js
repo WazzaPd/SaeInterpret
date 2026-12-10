@@ -1,6 +1,9 @@
 const el = (id) => document.getElementById(id);
 const ui = {
   feature: el("feature-select"), example: el("example-select"),
+  featureCount: el("feature-count"), customRow: el("custom-feature-row"),
+  customId: el("custom-feature-id"), includeAll: el("include-all-off"),
+  allCard: el("all-features-off-card"),
   evidence: el("feature-evidence"), comment: el("comment-text"),
   alpha: el("alpha-slider"), alphaValue: el("alpha-value"),
   run: el("run-button"), status: el("status"),
@@ -33,13 +36,25 @@ function labelName(label) {
 }
 
 function selectedFeature() {
+  if (ui.feature.value === "custom") return null;
   return meta.features[Number(ui.feature.value)];
+}
+
+function selectedFeatureId() {
+  if (ui.feature.value !== "custom") return selectedFeature().feature_id;
+  const value = Number(ui.customId.value);
+  if (ui.customId.value.trim() === "" || !Number.isInteger(value) ||
+      value < 0 || value >= meta.d_sae) {
+    throw new Error("Feature ID must be an integer from 0 to " + (meta.d_sae - 1) + ".");
+  }
+  return value;
 }
 
 function clearResults() {
   ui.heatmap.replaceChildren();
   ui.activation.textContent = "Run a comparison to see token activations. Darker highlights mean stronger activation.";
-  for (const name of ["original", "reconstruction", "feature-off"]) {
+  ui.allCard.hidden = !ui.includeAll.checked;
+  for (const name of ["original", "reconstruction", "feature-off", "all-features-off"]) {
     el(name + "-output").textContent = "Run a comparison to see the answer.";
     el(name + "-judgment").textContent = "";
     el(name + "-stop").textContent = "";
@@ -54,7 +69,8 @@ function settingsChanged() {
 }
 
 function populateExamples() {
-  currentExamples = meta.examples.filter((item) => item.labels.includes(selectedFeature().label));
+  const feature = selectedFeature();
+  currentExamples = feature ? meta.examples.filter((item) => item.labels.includes(feature.label)) : meta.examples;
   ui.example.replaceChildren(option("custom", "Custom comment"));
   currentExamples.forEach((item, index) => {
     ui.example.append(option(String(index), "Training comment " + item.id));
@@ -70,10 +86,19 @@ function populateExamples() {
 
 function featureChanged() {
   const feature = selectedFeature();
-  const validation = feature.validation;
-  ui.evidence.textContent = "Feature " + feature.feature_id + " · public validation: fires on " +
-    (100 * validation.present_fire_rate).toFixed(1) + "% of comments with this mention and " +
-    (100 * validation.absent_fire_rate).toFixed(1) + "% without.";
+  ui.customRow.hidden = feature !== null;
+  if (!feature) {
+    ui.evidence.textContent = "Any feature ID can be inspected. Features without a validated mapping have no established label here.";
+  } else if (feature.validation) {
+    const validation = feature.validation;
+    ui.evidence.textContent = "Feature " + feature.feature_id + " · " +
+      (feature.validated ? "passed public validation" : "did not pass public validation") +
+      ": fires on " + (100 * validation.present_fire_rate).toFixed(1) +
+      "% of comments with this mention and " +
+      (100 * validation.absent_fire_rate).toFixed(1) + "% without.";
+  } else {
+    ui.evidence.textContent = "Feature " + feature.feature_id + " · discovery candidate; no public validation result.";
+  }
   populateExamples();
   settingsChanged();
 }
@@ -119,7 +144,9 @@ function judgment(value) {
 }
 
 function renderComparison(result) {
-  for (const name of ["original", "reconstruction", "feature_off"]) {
+  const names = ["original", "reconstruction", "feature_off"];
+  if (result.all_features_off !== undefined) names.push("all_features_off");
+  for (const name of names) {
     const id = name.replaceAll("_", "-");
     el(id + "-output").textContent = result[name] || "(empty answer)";
     el(id + "-judgment").textContent = judgment(result.judgments[name]);
@@ -128,15 +155,22 @@ function renderComparison(result) {
   }
   let summary;
   if (result.alpha === 0) {
-    summary = "At strength 0, all three answers are identical.";
-  } else if (result.judgments.reconstruction !== null &&
-             result.judgments.feature_off !== null &&
-             result.judgments.reconstruction !== result.judgments.feature_off) {
-    summary = "Turning off this feature changed the toxicity judgment relative to the SAE control.";
-  } else if (result.reconstruction !== result.feature_off) {
-    summary = "The SAE control and feature-off answer texts differ.";
+    summary = "At strength 0, all requested answers are identical.";
   } else {
-    summary = "The SAE control and feature-off answers match.";
+    const effect = (name, label) => {
+      if (result.judgments.reconstruction !== null && result.judgments[name] !== null &&
+          result.judgments.reconstruction !== result.judgments[name]) {
+        return label + " changed the toxicity judgment relative to the SAE control.";
+      }
+      if (result.reconstruction !== result[name]) {
+        return label + " changed the answer text relative to the SAE control.";
+      }
+      return label + " matched the SAE control.";
+    };
+    summary = effect("feature_off", "Selected feature off");
+    if (result.all_features_off !== undefined) {
+      summary += " " + effect("all_features_off", "All features off");
+    }
   }
   if (result.prompt_truncated) {
     summary += " The prompt used " + result.comment_tokens_used + " of " +
@@ -153,10 +187,18 @@ async function runComparison() {
     return;
   }
   const id = ++runId;
+  let featureId;
+  try {
+    featureId = selectedFeatureId();
+  } catch (error) {
+    setStatus(error.message, true);
+    return;
+  }
   const payload = {
     text: text,
-    feature_id: selectedFeature().feature_id,
+    feature_id: featureId,
     alpha: Number(ui.alpha.value),
+    include_all_features_off: ui.includeAll.checked,
   };
   clearResults();
   ui.run.disabled = true;
@@ -165,7 +207,7 @@ async function runComparison() {
     const analysis = await api("/api/analyze", payload);
     if (id !== runId) return;
     renderHeatmap(analysis, text);
-    setStatus("Generating three Qwen answers…");
+    setStatus("Generating " + (payload.include_all_features_off ? "four" : "three") + " Qwen answers…");
     const comparison = await api("/api/compare", payload);
     if (id !== runId) return;
     renderComparison(comparison);
@@ -178,6 +220,8 @@ async function runComparison() {
 }
 
 ui.feature.addEventListener("change", featureChanged);
+ui.customId.addEventListener("input", settingsChanged);
+ui.includeAll.addEventListener("change", settingsChanged);
 ui.example.addEventListener("change", () => {
   const item = currentExamples[Number(ui.example.value)];
   if (item) ui.comment.value = item.text;
@@ -195,9 +239,16 @@ ui.run.addEventListener("click", runComparison);
 
 api("/api/meta").then((data) => {
   meta = data;
+  const validated = data.features.filter((feature) => feature.validated).length;
+  ui.featureCount.textContent = "This SAE has " + data.d_sae.toLocaleString() +
+    " features. The menu lists " + data.features.length + " mapped label-feature pairs (" +
+    validated + " passed public validation); choose Other feature ID to inspect any feature.";
   data.features.forEach((feature, index) => {
-    ui.feature.append(option(String(index), labelName(feature.label) + " mention · feature " + feature.feature_id));
+    ui.feature.append(option(String(index), labelName(feature.label) + " mention · #" +
+      feature.feature_id + (feature.validated ? " · validated" : " · discovery only")));
   });
+  ui.feature.append(option("custom", "Other feature ID…"));
+  ui.customId.max = String(data.d_sae - 1);
   ui.feature.value = "0";
   featureChanged();
   ui.run.disabled = false;

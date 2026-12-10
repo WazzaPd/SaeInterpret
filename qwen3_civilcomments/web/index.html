@@ -12,20 +12,25 @@
   <main>
     <header>
       <h1>Qwen3 1.7B SAE demo</h1>
-      <p>Explore identity-mention features from the trained CivilComments SAE. No toxicity feature passed the public validation rule. Qwen's toxicity answers are exploratory.</p>
+      <p>Explore features from the trained CivilComments SAE. The mapped features are possible identity-mention detectors; no toxicity feature passed the public validation rule. Qwen's toxicity answers are exploratory.</p>
     </header>
 
     <section aria-labelledby="input-title">
       <h2 id="input-title">Try a comment</h2>
       <div class="fields">
         <div>
-          <label for="feature-select">Validated feature</label>
+          <label for="feature-select">Feature to inspect</label>
           <select id="feature-select"></select>
         </div>
         <div>
           <label for="example-select">Example</label>
           <select id="example-select"></select>
         </div>
+      </div>
+      <p id="feature-count" class="note"></p>
+      <div id="custom-feature-row" hidden>
+        <label for="custom-feature-id">Other feature ID</label>
+        <input id="custom-feature-id" type="number" min="0" step="1" value="0">
       </div>
       <p id="feature-evidence" class="note"></p>
       <label for="comment-text">Comment</label>
@@ -35,8 +40,10 @@
           <label for="alpha-slider">Edit strength <output id="alpha-value" for="alpha-slider">0.50</output></label>
           <input id="alpha-slider" type="range" min="0" max="1" step="0.05" value="0.5">
         </div>
+        <label class="checkbox" for="include-all-off"><input id="include-all-off" type="checkbox"> Show all features off</label>
         <button id="run-button" type="button" disabled>Compare</button>
       </div>
+      <p class="note">Strength 0 keeps the original model state; strength 1 applies the full SAE edit to the comment tokens.</p>
       <p id="status" role="status" aria-live="polite">Loading feature list…</p>
     </section>
 
@@ -48,11 +55,12 @@
 
     <section aria-labelledby="answers-title">
       <h2 id="answers-title">Qwen's answers</h2>
-      <p class="note">Compare “SAE control” with “Feature off” to isolate the selected feature's effect at the same edit strength.</p>
+      <p class="note">Compare each edited answer with the SAE control at the same strength. Only the comment tokens are edited.</p>
       <div class="answers">
-        <article><h3>Original</h3><p id="original-judgment" class="judgment"></p><pre id="original-output">Run a comparison to see the answer.</pre><p id="original-stop" class="note"></p></article>
-        <article><h3>SAE control</h3><p id="reconstruction-judgment" class="judgment"></p><pre id="reconstruction-output">All SAE features retained.</pre><p id="reconstruction-stop" class="note"></p></article>
-        <article><h3>Feature off</h3><p id="feature-off-judgment" class="judgment"></p><pre id="feature-off-output">Selected feature removed.</pre><p id="feature-off-stop" class="note"></p></article>
+        <article><h3>Original Qwen answer</h3><p class="note">No SAE edit.</p><p id="original-judgment" class="judgment"></p><pre id="original-output">Run a comparison to see the answer.</pre><p id="original-stop" class="note"></p></article>
+        <article><h3>SAE control</h3><p class="note">SAE reconstruction with every feature kept.</p><p id="reconstruction-judgment" class="judgment"></p><pre id="reconstruction-output">Run a comparison to see the answer.</pre><p id="reconstruction-stop" class="note"></p></article>
+        <article><h3>Selected feature off</h3><p class="note">Same SAE reconstruction with only the selected feature set to zero.</p><p id="feature-off-judgment" class="judgment"></p><pre id="feature-off-output">Run a comparison to see the answer.</pre><p id="feature-off-stop" class="note"></p></article>
+        <article id="all-features-off-card" hidden><h3>All features off</h3><p class="note">Same SAE edit with every feature activation set to zero.</p><p id="all-features-off-judgment" class="judgment"></p><pre id="all-features-off-output">Run a comparison to see the answer.</pre><p id="all-features-off-stop" class="note"></p></article>
       </div>
       <p id="comparison-summary" aria-live="polite"></p>
     </section>
