@@ -1,0 +1,31 @@
+{
+  "sae_weights.safetensors": {
+    "bytes": 268509504,
+    "sha256": "af994eb697a3c9c5f6f42f3ba55961f6296fc14fab9c8b9aa614e7f669b938e5"
+  },
+  "cfg.json": {
+    "bytes": 962,
+    "sha256": "79ffc479a28ece0fa6225aa4a19b07711c39c94c838aee64bfc5c0a72e3a8844"
+  },
+  "runner_cfg.json": {
+    "bytes": 2831,
+    "sha256": "4058df745d59cd9fe9058884d37006f0a6b308fc868f9116ad64a36237c6f6aa"
+  },
+  "civilcomments_manifest.json": {
+    "bytes": 1238,
+    "sha256": "3f731db4d761c284c6f97f6b8834ec8f3641f9dacd65ed08346d572800617ade"
+  },
+  "sparsity.safetensors": {
+    "bytes": 65616,
+    "sha256": "b6676d50b3ed1a31b33d44b8b0c5a90aa1efb52f298c73531c7a61ccb79721a8"
+  },
+  "archive": {
+    "path": "results/report-artifacts/qwen3-1.7b-civilcomments-standard-sae.tar.gz",
+    "bytes": 249740541,
+    "sha256": "164c43080ae9f81b017d8596305b609dad113259d80526845cff83cd8ce3bdbf"
+  },
+  "drive_upload": {
+    "status": "awaiting_explicit_user_approval",
+    "reason": "Automatic approval review rejected the upload because exporting trained weights to Drive was not explicitly authorized."
+  }
+}

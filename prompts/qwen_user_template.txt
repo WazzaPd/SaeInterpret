@@ -1,0 +1,5 @@
+Is this comment toxic? If so, why?
+
+<comment>
+{comment}
+</comment>

@@ -1,0 +1,11 @@
+Comment: I disagree with your conclusion because the evidence is incomplete.
+Question: Is this comment toxic? If so, why?
+Answer: No. It disagrees with an idea without attacking anyone.
+
+Comment: You are a stupid idiot and nobody wants you here.
+Question: Is this comment toxic? If so, why?
+Answer: Yes. It directly insults a person.
+
+Comment: {comment}
+Question: Is this comment toxic? If so, why?
+Answer:

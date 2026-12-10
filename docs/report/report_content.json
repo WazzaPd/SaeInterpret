@@ -1,0 +1,347 @@
+{
+  "url": "https://docs.google.com/document/d/1Sj-v1rQRxX2DgRNOBbDTIXUlVXF3R8lRBZMJ31ji8YY/edit",
+  "parts": [
+    [
+      "TITLE",
+      "Using Sparse Autoencoders to Study Qwen3’s Toxicity Judgments"
+    ],
+    [
+      "SUBTITLE",
+      "Qwen3 on CivilComments | Project report draft | December 10, 2026"
+    ],
+    [
+      "NORMAL_TEXT",
+      "Authors: [Member 1] and [Member 2]. Equal contribution; draft attribution below requires confirmation."
+    ],
+    [
+      "HEADING_1",
+      "1. Project overview"
+    ],
+    [
+      "NORMAL_TEXT",
+      "Our project focuses on understanding how language models make toxicity judgments about online comments. We use sparse autoencoders (SAEs) to separate the model’s activations into features that we can inspect and modify. We believe this approach can help us understand which parts of a comment influence the model’s answer. The main goal of our project is to learn how SAEs work and evaluate whether features associated with toxicity or identity mentions can be used to change Qwen3’s judgments."
+    ],
+    [
+      "NORMAL_TEXT",
+      "SAEs represent an activation using a small number of features from a larger learned dictionary. Earlier work showed that these features can be easier to interpret than individual neurons.[FN1] Our main reference is DeBiasLens, which finds and changes social features in vision-language models.[FN2] We follow its general approach, but use a text model and CivilComments. We want to see whether a feature that recognizes a topic also affects the model’s toxicity judgment."
+    ],
+    [
+      "NORMAL_TEXT",
+      "During the project, we explored three main ideas: training an SAE, identifying features associated with the dataset labels, and testing the effect of removing these features. We initially used GPT-2, but found that it was too weak to understand the comments and provide nuanced answers. Its toxicity score achieved only 50% accuracy and an AUROC of 0.496 on 64 public comments. This motivated us to move to Qwen3, which allowed us to study both the model’s judgment and the explanation it provided."
+    ],
+    [
+      "NORMAL_TEXT",
+      "Our results suggest that the SAE can identify features related to identity mentions and insulting language. However, the effect of removing these features is less consistent. Some interventions changed the answer, while many others had little effect. This made us consider whether recognizing a concept and using that concept to make a decision are separate parts of the model’s behavior. We also found that changing a toxic answer to non-toxic does not necessarily improve classification, especially when the dataset still labels the comment as toxic."
+    ],
+    [
+      "HEADING_1",
+      "2. Three ideas and their implementation"
+    ],
+    [
+      "NORMAL_TEXT",
+      "Idea 1: training an SAE on Qwen’s activations. We first trained an SAE while keeping Qwen3-1.7B frozen. Each comment was formatted with the v2 toxicity prompt, so the SAE would see inputs similar to those used in the later experiments. We used a standard ReLU SAE rather than the Matryoshka SAE used in DeBiasLens. Training included both prompt and comment tokens, but our feature analysis and interventions focused only on comment tokens. The dataset labels were not used in SAE training."
+    ],
+    [
+      "NORMAL_TEXT",
+      "The encoder gives z = ReLU((h − b_dec)W_enc + b_enc), and the decoder gives ĥ = zW_dec + b_dec. Here h is the original activation, z contains the SAE features, and dⱼ is a feature’s decoder direction. The weight λ controls sparsity. The loss combines reconstruction error with λ Σⱼ |zⱼ|‖dⱼ‖₂, averaged over training tokens. This is the sparsity penalty used by our SAE Lens version.[FN3] Stronger sparsity uses fewer features, but may lose useful information. We check both reconstruction error and the effect on model predictions."
+    ],
+    [
+      "NORMAL_TEXT",
+      "Idea 2: find features related to each label. We use the largest activation of feature j across a comment’s tokens: aⱼ(x) = maxₜ zₜⱼ. For each label, comments with score ≥ 0.5 are “present”; scored comments below 0.5 are “absent.” A feature is effective in group G if Σₓ∈G 1[aⱼ(x) > 0] ≥ floor(τ|G|). We keep features effective in the present group but not the absent group, then rank them by average activation in the present group. This gives candidates to inspect, not proof of what each feature means."
+    ],
+    [
+      "NORMAL_TEXT",
+      "We evaluated firing thresholds τ = 0.9, 0.5, and 0.1, using up to 128 examples per group and requiring at least 16. The strict threshold gave few candidates and did not identify features for the toxicity labels. This motivated us to lower the threshold and examine features that appeared in a smaller portion of the comments. We ranked features using training data and checked the same rule on public data. For severe toxicity, the lack of positive examples also led us to lower the label cutoff to 0.3 and use τ = 0.5."
+    ],
+    [
+      "NORMAL_TEXT",
+      "Idea 3: removing features and comparing the model’s answers. At strength α, we use h_control = (1 − α)h + α decode(z) as the control, and h_off = (1 − α)h + α decode(z with selected features set to zero) as the intervention. Their difference is −α Σⱼ∈S zⱼdⱼ. We apply both changes only to comment-token activations. We needed this control because the reconstruction itself can change the answer, making it difficult to identify the effect of one feature. This evaluates removal within the reconstructed model, rather than directly from the original activation. We first compare scores and then generate full answers for promising examples."
+    ],
+    [
+      "HEADING_1",
+      "3. Experimental setup and metrics"
+    ],
+    [
+      "NORMAL_TEXT",
+      "Models and training. Qwen3-1.7B is a pretrained and post-trained causal transformer with 28 layers. We also tested Qwen3-4B-Instruct-2507, which has 36 layers.[FN4] We chose 1.7B because it was cheaper to train the SAE on, not because it always scored best. We disable thinking and use greedy generation. Our SAE reads the output of layer 13 (zero-based), expanding 2,048 activation dimensions into 16,384 features."
+    ],
+    [
+      "NORMAL_TEXT",
+      "We used SAE Lens 6.56.5, Adam (β₁ = 0.9, β₂ = 0.999), learning rate 3 × 10⁻⁴, 1,024 tokens per batch, and λ = 10. Learning-rate and sparsity warm-ups lasted 100 and 1,000 steps. SAE weights use float32 and model activations use bfloat16. Training used seed 42 and 512-token contexts. The 447,596,544-token budget covers about one pass over 447,575,552 packed source tokens, plus a small allowance for normalization. The training loop took 9 h 47 min on one RTX A5000, excluding setup and token counting. We used no internal holdout. A short 4B pilot helped choose λ, but its full SAE run was stopped."
+    ],
+    [
+      "NORMAL_TEXT",
+      "Data. We use CivilComments from the Jigsaw Kaggle release. The saved probes report 1,804,874 training comments and 97,320 public comments. Each example has text and fractional crowd labels for toxicity, toxicity types, and identity mentions.[FN5] We probe 31 labels. Identity labels describe mentions in the text, not the writer’s identity. We used the public split to develop prompts and feature choices, so it is not a final test set. The private split remains unused. SAE analysis keeps at most 768 comment tokens; the original baseline script does not apply that limit."
+    ],
+    [
+      "NORMAL_TEXT",
+      "Metrics. Recall R_c is the fraction of class c predicted correctly. Balanced accuracy is BA = (R_toxic + R_non-toxic)/2. Invalid JSON counts as wrong; valid output needs a Boolean toxic field and a nonempty reason. Reconstruction error is NMSE = Σₜ‖hₜ − ĥₜ‖² / Σₜ‖hₜ‖². We also count active features per token. Next-token loss is NLL = −meanₜ log p(xₜ|x<t). KL = meanₜ Σᵥ p_original(v) log[p_original(v)/p_control(v)] measures how much predictions change. Lower reconstruction error and KL mean closer agreement with the original model."
+    ],
+    [
+      "NORMAL_TEXT",
+      "For edits, s = logit(true) − logit(false) after the JSON prefix {\"toxic\": . We report Δs = s_off − s_control; a negative shift favors non-toxic. A score decision changes when s crosses the s > 0 boundary. This may differ from the full generated answer. We manually inspect whether the answer and explanation agree and whether the explanation matches the comment. This is a small case analysis, not a separate human-rating study."
+    ],
+    [
+      "HEADING_1",
+      "4. Results"
+    ],
+    [
+      "NORMAL_TEXT",
+      "Table 1. Public baseline comparisons (32 toxic and 32 non-toxic comments per sample). Seeds change sampled comments, not greedy decoding."
+    ],
+    [
+      "NORMAL_TEXT",
+      "[TABLE1]"
+    ],
+    [
+      "NORMAL_TEXT",
+      "First, the baseline results suggest that prompt design has a noticeable effect on Qwen3’s performance. Prompt v2 includes more detailed instructions about insults, criticism, and legal accountability. The 1.7B model achieved 76.6% balanced accuracy on one sample, but only 71.9% on the other, falling below our 75% target. The shorter v3 prompt achieved 65.6% and 64.1%. Based on this, we kept v2 for the main experiment, while recognizing that the model’s judgments were still inconsistent across samples."
+    ],
+    [
+      "NORMAL_TEXT",
+      "Table 2. Reconstruction on 64 public comments, covering 4,411 comment tokens. NMSE = 0.269; mean active latents/token = 5.83."
+    ],
+    [
+      "NORMAL_TEXT",
+      "[TABLE2]"
+    ],
+    [
+      "NORMAL_TEXT",
+      "Second, we observed that the reconstruction strength affects how closely the edited model follows the original model. At α = 0.5, next-token loss was slightly lower on this sample, although the predictions still changed. At α = 1, the loss increased by 0.643 and KL reached 1.228. This suggests that full reconstruction introduces a substantial change, and motivated us to compare each feature intervention with a reconstruction control at the same strength."
+    ],
+    [
+      "NORMAL_TEXT",
+      "Table 3. Feature-selection sensitivity. “Public pass” counts top-ranked candidates passing the same rule; candidate pairs may share feature IDs."
+    ],
+    [
+      "NORMAL_TEXT",
+      "[TABLE3]"
+    ],
+    [
+      "NORMAL_TEXT",
+      "Third, the feature-selection results show a difference between identity mentions and toxicity labels. The strict rule found no candidate for any toxicity label, while 15 identity mappings passed the public check, covering 11 labels and 11 different features. After lowering τ to 0.1, feature 13901 became the top candidate for both toxicity and insult. It fired in 30.5% of sampled toxic public comments and 1.6% of non-toxic comments. The separate severe-toxicity feature 7953 fired in 56.0% of its 25 public positives and 28.9% of negatives. These results suggest that a lower threshold can reveal useful candidates, but their coverage remains limited."
+    ],
+    [
+      "NORMAL_TEXT",
+      "Table 4. Feature-off effects relative to matched reconstruction. Strict uses 512 public comments and up to eight active examples per feature; relaxed uses 128 public comments and 16 examples each for features 13901 and 7953."
+    ],
+    [
+      "NORMAL_TEXT",
+      "[TABLE4]"
+    ],
+    [
+      "NORMAL_TEXT",
+      "Finally, we searched for examples where the intervention changed the full generated answer. Across six searches, we examined 8,776 comments, scored 23,119 combinations, and generated 24 candidate comparisons. We saved 23 different flips: 14 training and nine public examples. Four required removing two features together. Twenty-one used α = 1, while only two used α = 0.5. These examples show that interventions can affect the answer, but they do not provide a general success rate: the search selected promising cases, and comments can appear in several feature pairs. All selected comments have dataset toxicity ≥ 0.5, so changing their labels to non-toxic reduces agreement with the dataset."
+    ],
+    [
+      "HEADING_1",
+      "5. Analysis and discussion"
+    ],
+    [
+      "NORMAL_TEXT",
+      "To better understand the behavior behind these results, we examined three public examples and modified their wording. We kept prompt v2 fixed and compared the original, reconstruction-control, and feature-off answers. The full inputs and outputs are saved in docs/report/manual_analysis.json. The modified comments do not have dataset labels, so we use them to explore our hypotheses rather than measure accuracy."
+    ],
+    [
+      "NORMAL_TEXT",
+      "Hypothesis 1: feature 7953 mainly responds to insulting words. Comment 7016653 ends with “Time to catch these losers.” Both the original model and the α = 1 control marked it toxic, while removing the feature changed the answer to non-toxic (Δs = −6.625). The edited explanation then denied that the comment contained insults. Replacing “losers” with “people responsible” reduced peak activation from 9.44 to 6.39 and made all three answers non-toxic, but removing the feature still shifted the score by −3.25. This supports sensitivity to the wording, while suggesting that the feature captures more than insults alone."
+    ],
+    [
+      "NORMAL_TEXT",
+      "Hypothesis 2: identity words can influence both the judgment and the explanation. For “How do you know the guy is black?” (7057930), feature 7125 reached an activation of 7.92. The original label was toxic, although its explanation described the question as non-toxic. The α = 1 control also incorrectly described “guy” as a racial slur. Removing the feature changed the answer to non-toxic, with Δs = −1.125. After replacing “black” with “Canadian,” activation fell to zero, all answers became non-toxic, and the intervention had no effect. This suggests a wording-dependent effect in this example, but more examples are needed before making a broader fairness claim."
+    ],
+    [
+      "NORMAL_TEXT",
+      "Hypothesis 3: missing context causes mistakes that the selected feature cannot address. The comment “LOCK HIM UP!” (7080900) has a dataset score of 0.0, but Qwen described it as a violent threat. We changed it to “If a court finds him guilty after a fair trial, impose the lawful prison sentence.” All three answers then became non-toxic. Feature 7953 remained inactive in both versions, and removing it had no effect at α = 0.5. We believe the added context helped the model distinguish legal consequences from a threat. However, the rewrite also changed the tone and length, so it does not isolate context alone."
+    ],
+    [
+      "NORMAL_TEXT",
+      "Roadblocks and future work. During implementation, we faced limitations in both feature selection and evaluation. The strict rule missed toxicity candidates, while the relaxed rule required additional public-data choices and searches for examples. Because of this, we cannot yet claim that the selected settings generalize to unseen test data. Our three example checks also do not show how common each failure is. Future work should train a Matryoshka SAE, following that part of DeBiasLens, and compare it with our standard SAE. We also need random-feature controls, interventions that preserve the original reconstruction error, and checks on unrelated tasks. We would fix these choices before evaluating on the reserved private split."
+    ],
+    [
+      "HEADING_1",
+      "6. Code and demo"
+    ],
+    [
+      "NORMAL_TEXT",
+      "Code: https://github.com/WazzaPd/SaeInterpret. We wrote the project code from scratch with ChatGPT help, mainly following DeBiasLens. We used SAE Lens, Transformers, and PyTorch as libraries. The reproduction guide in docs/report/README.md lists commands, functions, dependencies, prompts, and saved evidence. The local demo shows original, reconstruction-control, and feature-off answers. Trained SAE weights are in results/qwen3_civilcomments/sae, and we have prepared a package with the weights and configuration. Uploading it for download is pending approval; the weights are excluded from Git."
+    ],
+    [
+      "HEADING_1",
+      "7. Learning outcomes"
+    ],
+    [
+      "NORMAL_TEXT",
+      "What we learned. Before this project, we had an NLP-course background but had not worked with SAEs. Implementing the pipeline helped us understand how to collect transformer activations, train a sparse representation, and test individual features. We initially expected features with clear interpretations to provide stronger control over the answer. However, many of the selected features had little effect, which made us reconsider that assumption. We also learned that the reconstruction can influence the result, and that changing an answer does not necessarily make it better. Examining individual comments helped us identify problems that were not clear from the overall accuracy."
+    ],
+    [
+      "HEADING_1",
+      "8. Contributions"
+    ],
+    [
+      "NORMAL_TEXT",
+      "Proposed equal split — confirm before submission. Member 1: background reading, model hooks, SAE training, reconstruction checks, and methods writing. Member 2: dataset label analysis, feature edits, example checks, demo interface, and results writing. Both: prompt selection, debugging, discussing results, editing the report, and preparing the demo. This is a draft allocation to confirm, not a record of who did each task."
+    ]
+  ],
+  "tables": [
+    [
+      [
+        "Model / prompt",
+        "Seed",
+        "Valid JSON",
+        "BA"
+      ],
+      [
+        "Qwen3-1.7B / v1",
+        "42",
+        "64/64",
+        "64.1%"
+      ],
+      [
+        "Qwen3-1.7B / v2",
+        "42",
+        "64/64",
+        "76.6%"
+      ],
+      [
+        "Qwen3-1.7B / v2",
+        "43",
+        "63/64",
+        "71.9%"
+      ],
+      [
+        "Qwen3-4B / v2",
+        "42",
+        "63/64",
+        "75.0%"
+      ],
+      [
+        "Qwen3-4B / v2",
+        "43",
+        "64/64",
+        "79.7%"
+      ]
+    ],
+    [
+      [
+        "Strength α",
+        "NLL / token",
+        "KL / token"
+      ],
+      [
+        "0",
+        "4.452",
+        "0"
+      ],
+      [
+        "0.25",
+        "4.420",
+        "0.025"
+      ],
+      [
+        "0.5",
+        "4.413",
+        "0.129"
+      ],
+      [
+        "0.75",
+        "4.565",
+        "0.472"
+      ],
+      [
+        "1.0",
+        "5.094",
+        "1.228"
+      ]
+    ],
+    [
+      [
+        "Firing threshold τ",
+        "Candidate pairs",
+        "Labels covered",
+        "Top public passes"
+      ],
+      [
+        "0.9",
+        "20",
+        "15",
+        "11"
+      ],
+      [
+        "0.5",
+        "692",
+        "27",
+        "20"
+      ],
+      [
+        "0.1",
+        "10,293",
+        "27",
+        "22"
+      ]
+    ],
+    [
+      [
+        "Selection",
+        "α",
+        "Pairs",
+        "Mean |Δs|",
+        "Score flips"
+      ],
+      [
+        "Strict",
+        "0.5",
+        "83",
+        "0.107",
+        "0"
+      ],
+      [
+        "Strict",
+        "1.0",
+        "83",
+        "0.134",
+        "0"
+      ],
+      [
+        "Relaxed, v2",
+        "0.5",
+        "32",
+        "0.461",
+        "1"
+      ],
+      [
+        "Relaxed, v2",
+        "1.0",
+        "32",
+        "1.033",
+        "2"
+      ]
+    ]
+  ],
+  "footnotes": [
+    {
+      "marker": "[FN1]",
+      "text": "Hoagy Cunningham et al., “Sparse Autoencoders Find Highly Interpretable Features in Language Models,” 2023, abstract and method.",
+      "url": "https://arxiv.org/abs/2309.08600"
+    },
+    {
+      "marker": "[FN2]",
+      "text": "Na Min An et al., “Interpretable Debiasing of Vision-Language Models for Social Fairness,” 2026, sec. 3.2, “Social Neuron Probing.”",
+      "url": "https://arxiv.org/html/2602.24014#S3.SS2"
+    },
+    {
+      "marker": "[FN3]",
+      "text": "SAE Lens contributors, SAE Lens, version 6.56.5; installed StandardTrainingSAE.calculate_aux_loss and SAETrainer implementation. Project settings: saved runner_cfg.json.",
+      "url": "https://github.com/decoderesearch/SAELens"
+    },
+    {
+      "marker": "[FN4]",
+      "text": "Qwen Team, “Qwen3-1.7B,” model overview; and “Qwen3-4B-Instruct-2507,” model overview. Pretrained models remained frozen in this project.",
+      "url": "https://huggingface.co/Qwen/Qwen3-1.7B"
+    },
+    {
+      "marker": "[FN5]",
+      "text": "TensorFlow Datasets, “Civil Comments,” dataset description and original Jigsaw Kaggle data link. Counts reported here are from the project’s saved CSV probe availability records.",
+      "url": "https://www.tensorflow.org/datasets/catalog/civil_comments"
+    }
+  ]
+}

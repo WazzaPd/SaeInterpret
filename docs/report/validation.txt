@@ -1,0 +1,13 @@
+Validation on 2026-12-10
+
+29 unittest checks passed during report validation.
+Report support scripts passed Python compileall.
+Three public-comment wording pairs ran successfully with saved model outputs.
+Saved JSON artifacts parse successfully.
+Google Docs readback confirmed four native tables and five native citation footnotes.
+PDF layout checked: six pages, with Table 2 moved to start on page 4.
+Formulas remain ordinary text: native equation insertion is unavailable in the connected Docs API.
+Repository cleanup later passed 31 pytest checks.
+Private test data was not used.
+
+Writing-style revision: followed the supplied student report sample; retained four tables and five footnotes, separated learning outcomes/contributions, and labeled three analysis hypotheses. No experiment code or measured results changed.

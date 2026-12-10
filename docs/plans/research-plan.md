@@ -78,4 +78,4 @@ The strongest contribution will likely combine a **specific phenomenon** with a 
 
 Choose one behavior and define its score, contrastive examples, held-out examples, and preservation controls. Then run a small GPT-2 + pretrained SAE pilot to verify that the hook and edit work and that the target behavior is measurable. The current workspace has PyTorch and Transformers but no installed SAE library or available CUDA GPU, so compute access and model weights need to be confirmed before running the pilot.
 
-The earlier social-bias-specific proposal remains as an optional case study in [SOCIAL_BIAS_CASE_STUDY.md](SOCIAL_BIAS_CASE_STUDY.md).
+The earlier social-bias-specific proposal remains as an optional case study in [social-bias-case-study.md](social-bias-case-study.md).
