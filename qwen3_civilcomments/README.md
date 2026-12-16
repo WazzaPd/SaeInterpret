@@ -2,10 +2,12 @@
 
 The completed Matryoshka follow-up and current demo selection are documented in
 [MATRYOSHKA_ANALYSIS.md](MATRYOSHKA_ANALYSIS.md). On the compute host, the website
-now selects the full Matryoshka SAE with its own feature map and 12 verified
-feature-effect examples. These examples change the score without necessarily
-changing the answer. Use `--profile standard` for the previous 23 flip examples.
-The existing downloadable release remains the standard SAE.
+offers the Matryoshka sizes 2,048 / 4,096 / 8,192 / 16,384, defaulting to 4,096,
+with its own feature map and 23 selected examples. The default downloader installs
+these weights from the [Matryoshka release](https://github.com/WazzaPd/SaeInterpret/releases/tag/demo-matryoshka-v1).
+Use `download_demo_sae --profile standard` and `web_app --profile standard` for the
+previous model. Saved example selection used the earlier scoring method; the live
+demo recomputes effects with the corrected Boolean-token score.
 
 This section is separate from the GPT-2 experiment. It trains **new SAE weights
 from scratch** on Qwen3 activations. The Qwen prompts, feature map, interventions,

@@ -208,6 +208,21 @@ class QwenWebAppTests(unittest.TestCase):
                              "Second\ncomment")
         self.assertEqual(counts(self.index), {"train": 1, "public": 1})
 
+    def test_downloader_defaults_to_matryoshka_and_preserves_standard_option(self):
+        from qwen3_civilcomments import download_demo_sae as downloader
+        with patch.object(downloader, "download") as fetch:
+            downloader.main([])
+            fetch.assert_called_once_with(downloader.MATRYOSHKA_OUTPUT,
+                                          downloader.MATRYOSHKA_RELEASE,
+                                          downloader.MATRYOSHKA_FILES)
+        with patch.object(downloader, "download") as fetch:
+            downloader.main(["--profile", "standard"])
+            fetch.assert_called_once_with(downloader.DEFAULT_OUTPUT,
+                                          downloader.RELEASE, downloader.FILES)
+        with patch.object(downloader, "download") as fetch:
+            downloader.main(["--output", str(self.index.parent / "custom")])
+            self.assertEqual(fetch.call_args.args[0], self.index.parent / "custom")
+
     def test_demo_weight_download_checks_hashes(self):
         source = self.index.with_name("release")
         source.mkdir()

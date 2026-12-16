@@ -1,4 +1,4 @@
-"""Download and verify the standard Qwen3 SAE used by the local demo."""
+"""Download and verify the Qwen3 SAE used by the local demo."""
 
 from __future__ import annotations
 
@@ -19,6 +19,15 @@ FILES = {
     "sparsity.safetensors": "b6676d50b3ed1a31b33d44b8b0c5a90aa1efb52f298c73531c7a61ccb79721a8",
 }
 DEFAULT_OUTPUT = Path(__file__).resolve().parents[1] / "results/qwen3_civilcomments/sae"
+
+MATRYOSHKA_RELEASE = "https://github.com/WazzaPd/SaeInterpret/releases/download/demo-matryoshka-v1"
+MATRYOSHKA_FILES = {
+    "cfg.json": "7eb284c119e2407c36b0aade764882866ef4a12970446d6a0b21f54b7c64c950",
+    "civilcomments_manifest.json": "8977c42c6d8317c85b48b1f7b0313e500de6a9523f63a9c5aca43c86b500c40a",
+    "sae_weights.safetensors": "86693cd4e6923a9f3ae0dc7b148cbf877dc892a6e38690e37c2b3f555db1e612",
+    "sparsity.safetensors": "317f88d0ded43ce3213fe9d603a633a03dd74b876e4eceb65f0dd09f835235a9"
+}
+MATRYOSHKA_OUTPUT = DEFAULT_OUTPUT.parent / "matryoshka/sae"
 
 
 def sha256(path: Path) -> str:
@@ -56,11 +65,16 @@ def download(output: Path, base_url: str = RELEASE,
             temporary.unlink(missing_ok=True)
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
-    args = parser.parse_args()
-    download(args.output)
+    parser.add_argument("--profile", choices=("matryoshka", "standard"), default="matryoshka",
+                        help="Matryoshka provides all four feature sizes (default)")
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args(argv)
+    if args.profile == "matryoshka":
+        download(args.output or MATRYOSHKA_OUTPUT, MATRYOSHKA_RELEASE, MATRYOSHKA_FILES)
+    else:
+        download(args.output or DEFAULT_OUTPUT, RELEASE, FILES)
 
 
 if __name__ == "__main__":

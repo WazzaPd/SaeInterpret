@@ -16,7 +16,7 @@ python -m qwen3_civilcomments.web_app
 
 On Windows PowerShell, activate the environment with `.venv\Scripts\Activate.ps1` instead. Open **http://localhost:8766/**. Choose a comment, check features, and click **Compare**. Stop the server with `Ctrl+C`. On a remote server, forward port 8766 to your computer or run with `--host 0.0.0.0` and open the server's address.
 
-The default device is a CUDA GPU if available, otherwise CPU (slower). Use `--device cpu` to force CPU. The first model request downloads `Qwen/Qwen3-1.7B` from Hugging Face, so an internet connection is needed. The download command gets the [trained demo SAE weights](https://github.com/WazzaPd/SaeInterpret/releases/tag/demo-sae-v1) and checks their SHA-256 hashes. The [23 demo comments](qwen3_civilcomments/demo_comments.json) and [website source](qwen3_civilcomments/web/) are included in the clone; the full CivilComments CSVs are unnecessary for the demo.
+The default device is a CUDA GPU if available, otherwise CPU (slower). Use `--device cpu` to force CPU. The first model request downloads `Qwen/Qwen3-1.7B` from Hugging Face, so an internet connection is needed. The download command gets the [trained demo SAE weights](https://github.com/WazzaPd/SaeInterpret/releases/tag/demo-matryoshka-v1) and checks their SHA-256 hashes. The [23 demo comments](qwen3_civilcomments/demo/matryoshka/comments.json) and [website source](qwen3_civilcomments/web/) are included in the clone; the full CivilComments CSVs are unnecessary for the demo.
 
 ## Current local model
 
@@ -27,9 +27,20 @@ See the [analysis](qwen3_civilcomments/MATRYOSHKA_ANALYSIS.md). The page identif
 the loaded SAE and distinguishes feature-score changes from answer flips.
 
 Use `python -m qwen3_civilcomments.web_app --profile standard` to run the earlier
-demo, or `--profile matryoshka` to require the new model. Fresh clones following
-the download instructions above still use the published standard-SAE release;
-the Matryoshka weights have not been published in that release.
+demo after downloading it with `python -m qwen3_civilcomments.download_demo_sae --profile standard`.
+The default downloader installs the Matryoshka checkpoint (about 257 MiB), providing
+**2,048 / 4,096 / 8,192 / 16,384** features from one set of weights, with **4,096**
+selected initially. Launch with `--profile matryoshka` to require it.
+
+If an earlier installation only shows 16,384 features, stop the server and run:
+
+```bash
+git pull origin main
+python -m qwen3_civilcomments.download_demo_sae --profile matryoshka
+python -m qwen3_civilcomments.web_app --profile matryoshka
+```
+
+Refresh the page after restarting. The header should say **Matryoshka SAE**.
 
 ## About the project
 
