@@ -14,6 +14,8 @@ def merge(paths: list[Path]) -> dict[str, Any]:
     runs = [json.loads(path.read_text()) for path in paths]
     first = runs[0]
     fields = ("model", "hook", "prompt_version", "feature_map", "label_threshold")
+    if any("sae_sha256" in run for run in runs):
+        fields += ("sae_sha256",)
     for run in runs[1:]:
         if any(run.get(field) != first.get(field) for field in fields):
             raise ValueError("Screen results use different models, maps, or label rules")

@@ -23,7 +23,10 @@ class FeatureMapTests(unittest.TestCase):
                 ],
             }},
         }
+        primary["sae_sha256"] = "a" * 64
+        primary["sae"] = "/model/a"
         result = compact_feature_map(primary)
+        self.assertEqual(result["sae_sha256"], "a" * 64)
         self.assertEqual(result["results"]["toxicity"]["candidate_count"], 2)
         self.assertEqual([row["feature_id"] for row in
                           result["results"]["toxicity"]["candidates"]], [7])
@@ -39,6 +42,8 @@ class FeatureMapTests(unittest.TestCase):
         self.assertEqual(overridden["results"]["toxicity"]["label_threshold"], 0.3)
         self.assertEqual(overridden["results"]["toxicity"]["candidates"][0]
                          ["feature_id"], 8)
+        with self.assertRaisesRegex(ValueError, "Invalid override"):
+            compact_feature_map(primary, {"toxicity": {**override, "sae_sha256": "b" * 64}})
 
 
 if __name__ == "__main__":

@@ -1,0 +1,354 @@
+{
+  "date": "2026-12-12",
+  "selected_sae": "matryoshka",
+  "selection_reason": "Lower reconstruction error and prediction divergence; stronger individual toxicity control is not established.",
+  "comparison": {
+    "standard": {
+      "sha256": "af994eb697a3c9c5f6f42f3ba55961f6296fc14fab9c8b9aa614e7f669b938e5",
+      "metrics": {
+        "comments": 256,
+        "tokens": 16942,
+        "normalized_mse": 0.2685980798076637,
+        "mean_active_features_per_token": 5.985893046865777,
+        "by_alpha": {
+          "0.0": {
+            "nll_per_token": 4.368072103347932,
+            "kl_from_original_per_token": 0.0
+          },
+          "0.25": {
+            "nll_per_token": 4.348778997679526,
+            "kl_from_original_per_token": 0.02496341529676433
+          },
+          "0.5": {
+            "nll_per_token": 4.355854724996164,
+            "kl_from_original_per_token": 0.13344807836733183
+          },
+          "0.75": {
+            "nll_per_token": 4.503019662973465,
+            "kl_from_original_per_token": 0.4546182718057163
+          },
+          "1.0": {
+            "nll_per_token": 5.043203112057679,
+            "kl_from_original_per_token": 1.202719859503585
+          }
+        }
+      }
+    },
+    "matryoshka": {
+      "sha256": "86693cd4e6923a9f3ae0dc7b148cbf877dc892a6e38690e37c2b3f555db1e612",
+      "metrics": {
+        "comments": 256,
+        "tokens": 16942,
+        "normalized_mse": 0.12239726433830109,
+        "mean_active_features_per_token": 92.38065163498996,
+        "by_alpha": {
+          "0.0": {
+            "nll_per_token": 4.368072103347932,
+            "kl_from_original_per_token": 0.0
+          },
+          "0.25": {
+            "nll_per_token": 4.357663432452153,
+            "kl_from_original_per_token": 0.009568883180818381
+          },
+          "0.5": {
+            "nll_per_token": 4.3564048277812475,
+            "kl_from_original_per_token": 0.036352411041366293
+          },
+          "0.75": {
+            "nll_per_token": 4.3668853717885465,
+            "kl_from_original_per_token": 0.08200413304241555
+          },
+          "1.0": {
+            "nll_per_token": 4.391858177896571,
+            "kl_from_original_per_token": 0.14914966576929822
+          }
+        }
+      }
+    }
+  },
+  "prefix_comparison": {
+    "2048": {
+      "comments": 64,
+      "tokens": 4411,
+      "normalized_mse": 0.15556499821014538,
+      "mean_active_features_per_token": 75.33869870777602,
+      "by_alpha": {
+        "0.0": {
+          "nll_per_token": 4.451558140123601,
+          "kl_from_original_per_token": 0.0
+        },
+        "0.25": {
+          "nll_per_token": 4.427485135428031,
+          "kl_from_original_per_token": 0.01382710521344397
+        },
+        "0.5": {
+          "nll_per_token": 4.417386303410674,
+          "kl_from_original_per_token": 0.056017629999850674
+        },
+        "0.75": {
+          "nll_per_token": 4.431989938324743,
+          "kl_from_original_per_token": 0.1396326799358648
+        },
+        "1.0": {
+          "nll_per_token": 4.472047238900153,
+          "kl_from_original_per_token": 0.26019363273868373
+        }
+      }
+    },
+    "4096": {
+      "comments": 64,
+      "tokens": 4411,
+      "normalized_mse": 0.1355950254185167,
+      "mean_active_features_per_token": 86.75221038313308,
+      "by_alpha": {
+        "0.0": {
+          "nll_per_token": 4.451558140123601,
+          "kl_from_original_per_token": 0.0
+        },
+        "0.25": {
+          "nll_per_token": 4.432876900841768,
+          "kl_from_original_per_token": 0.011217108587104159
+        },
+        "0.5": {
+          "nll_per_token": 4.425285907538671,
+          "kl_from_original_per_token": 0.043253129391652934
+        },
+        "0.75": {
+          "nll_per_token": 4.434498814816541,
+          "kl_from_original_per_token": 0.10535666205341976
+        },
+        "1.0": {
+          "nll_per_token": 4.458490412782796,
+          "kl_from_original_per_token": 0.1899479911849494
+        }
+      }
+    },
+    "8192": {
+      "comments": 64,
+      "tokens": 4411,
+      "normalized_mse": 0.1260923085511702,
+      "mean_active_features_per_token": 89.85830877352075,
+      "by_alpha": {
+        "0.0": {
+          "nll_per_token": 4.451558140123601,
+          "kl_from_original_per_token": 0.0
+        },
+        "0.25": {
+          "nll_per_token": 4.437982052855145,
+          "kl_from_original_per_token": 0.009995873133237874
+        },
+        "0.5": {
+          "nll_per_token": 4.431715794686314,
+          "kl_from_original_per_token": 0.03798719332875429
+        },
+        "0.75": {
+          "nll_per_token": 4.443693663035626,
+          "kl_from_original_per_token": 0.09115321981855543
+        },
+        "1.0": {
+          "nll_per_token": 4.4653812379043565,
+          "kl_from_original_per_token": 0.16292476865526934
+        }
+      }
+    },
+    "16384": {
+      "comments": 64,
+      "tokens": 4411,
+      "normalized_mse": 0.12163489505731503,
+      "mean_active_features_per_token": 90.8900476082521,
+      "by_alpha": {
+        "0.0": {
+          "nll_per_token": 4.451558140123601,
+          "kl_from_original_per_token": 0.0
+        },
+        "0.25": {
+          "nll_per_token": 4.438891106196689,
+          "kl_from_original_per_token": 0.009649604761002219
+        },
+        "0.5": {
+          "nll_per_token": 4.436991597973173,
+          "kl_from_original_per_token": 0.03633972315818267
+        },
+        "0.75": {
+          "nll_per_token": 4.450155095161156,
+          "kl_from_original_per_token": 0.0865746960449289
+        },
+        "1.0": {
+          "nll_per_token": 4.4717306570789495,
+          "kl_from_original_per_token": 0.1528802360166257
+        }
+      }
+    }
+  },
+  "generated_controls": {
+    "original": {
+      "comments": 32,
+      "correct": 22,
+      "valid": 31
+    },
+    "standard_0.5": {
+      "comments": 32,
+      "correct": 22,
+      "valid": 32,
+      "same_as_original": 31
+    },
+    "standard_1.0": {
+      "comments": 32,
+      "correct": 21,
+      "valid": 32,
+      "same_as_original": 28
+    },
+    "matryoshka_0.5": {
+      "comments": 32,
+      "correct": 23,
+      "valid": 32,
+      "same_as_original": 31
+    },
+    "matryoshka_1.0": {
+      "comments": 32,
+      "correct": 22,
+      "valid": 32,
+      "same_as_original": 30
+    }
+  },
+  "feature_maps": {
+    "0.9": {
+      "candidate_pairs": 4712,
+      "labels_with_candidates": 27,
+      "top_candidates_passing_public_rule": 20,
+      "all_candidates_passing_public_rule": 2553
+    },
+    "0.5": {
+      "candidate_pairs": 4999,
+      "labels_with_candidates": 27,
+      "top_candidates_passing_public_rule": 18,
+      "all_candidates_passing_public_rule": 2406
+    },
+    "0.1": {
+      "candidate_pairs": 7787,
+      "labels_with_candidates": 27,
+      "top_candidates_passing_public_rule": 22,
+      "all_candidates_passing_public_rule": 2603
+    }
+  },
+  "interventions": {
+    "standard": {
+      "features": 19,
+      "comments": 256,
+      "by_alpha": {
+        "0.5": {
+          "pairs": 114,
+          "mean_absolute_log_odds_shift": 0.17543859649122806,
+          "score_flips": 0,
+          "strict_sign_crossings": 0
+        },
+        "1.0": {
+          "pairs": 114,
+          "mean_absolute_log_odds_shift": 0.22807017543859648,
+          "score_flips": 1,
+          "strict_sign_crossings": 1
+        }
+      }
+    },
+    "matryoshka": {
+      "features": 18,
+      "comments": 256,
+      "by_alpha": {
+        "0.5": {
+          "pairs": 76,
+          "mean_absolute_log_odds_shift": 0.11759868421052631,
+          "score_flips": 0,
+          "strict_sign_crossings": 0
+        },
+        "1.0": {
+          "pairs": 76,
+          "mean_absolute_log_odds_shift": 0.11595394736842106,
+          "score_flips": 0,
+          "strict_sign_crossings": 0
+        }
+      }
+    },
+    "matryoshka-strict": {
+      "features": 14,
+      "comments": 256,
+      "by_alpha": {
+        "0.5": {
+          "pairs": 96,
+          "mean_absolute_log_odds_shift": 0.10872395833333333,
+          "score_flips": 1,
+          "strict_sign_crossings": 0
+        },
+        "1.0": {
+          "pairs": 96,
+          "mean_absolute_log_odds_shift": 0.1484375,
+          "score_flips": 0,
+          "strict_sign_crossings": 0
+        }
+      }
+    }
+  },
+  "website": {
+    "profile": "matryoshka",
+    "tau": 0.9,
+    "examples": 12,
+    "example_kind": "feature_effects",
+    "answer_flips": 0
+  },
+  "private_test_used": false,
+  "raw_results": "results/qwen3_civilcomments/matryoshka/analysis",
+  "bounded_flip_searches": {
+    "tau_0.1": {
+      "examined": 512,
+      "screened_pairs": 813,
+      "generated_pairs": 0,
+      "verified_flips": 0,
+      "sample_requested": 512,
+      "seed": 91,
+      "same_sample_for_both_rules": true
+    },
+    "tau_0.9": {
+      "examined": 512,
+      "screened_pairs": 5767,
+      "generated_pairs": 0,
+      "verified_flips": 0,
+      "sample_requested": 512,
+      "seed": 91,
+      "same_sample_for_both_rules": true
+    }
+  },
+  "website_validation": {
+    "url": "http://127.0.0.1:8766",
+    "profile": "Matryoshka SAE",
+    "sae_sha256": "86693cd4e6923a9f3ae0dc7b148cbf877dc892a6e38690e37c2b3f555db1e612",
+    "comments": 12,
+    "checked_example": "7062147",
+    "alpha": 1.0,
+    "feature_id": 235,
+    "score_shift": -0.75,
+    "judgments": {
+      "original": true,
+      "reconstruction": true,
+      "selected_off": true
+    },
+    "saved_answers_reproduced": true,
+    "routes_checked": [
+      "/api/meta",
+      "/api/comments",
+      "/api/comments/<seq>",
+      "/api/features",
+      "/api/compare"
+    ]
+  },
+  "repository_tests": {
+    "tests": 41,
+    "result": "passed"
+  },
+  "intervention_scoring_correction": {
+    "current_score_version": "grouped_boolean_tokens_v2",
+    "historical_intervention_scores": "Provisional: omitted leading-whitespace boolean tokens; rerun required.",
+    "unaffected": [
+      "reconstruction metrics",
+      "activation-based label associations"
+    ]
+  }
+}

@@ -1,0 +1,979 @@
+{
+  "model": "Qwen/Qwen3-1.7B",
+  "hook": "model.layers.13",
+  "paper": "https://arxiv.org/html/2602.24014",
+  "method": "DeBiasLens section 3.2: contrast present versus absent for each annotation",
+  "adaptation": "Binary threshold per annotation; maximum SAE activation over comment tokens only. Identity labels indicate mentions, not author identities.",
+  "selection": "Discovery rank 1 by mean present activation; public validation is reported, not used to choose the rank",
+  "tau": 0.9,
+  "label_threshold": 0.5,
+  "per_class": 128,
+  "min_class": 16,
+  "results": {
+    "toxicity": {
+      "kind": "toxicity_annotation",
+      "status": "validated",
+      "candidate_count": 77,
+      "discovery_available": {
+        "present": 144334,
+        "absent": 1660540
+      },
+      "validation_available": {
+        "present": 7671,
+        "absent": 89649
+      },
+      "tau": 0.9,
+      "label_threshold": 0.5,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 1260,
+          "validation_passes_rule": false,
+          "discovery": {
+            "present_fire_rate": 0.8984375,
+            "absent_fire_rate": 0.8203125,
+            "present_mean_activation": 26.623943328857422,
+            "absent_mean_activation": 20.771026611328125
+          },
+          "validation": {
+            "present_fire_rate": 0.875,
+            "absent_fire_rate": 0.8125,
+            "present_mean_activation": 26.608875274658203,
+            "absent_mean_activation": 20.88056755065918
+          }
+        }
+      ]
+    },
+    "severe_toxicity": {
+      "kind": "toxicity_annotation",
+      "status": "insufficient_discovery_examples",
+      "candidate_count": 0,
+      "discovery_available": {
+        "present": 13,
+        "absent": 1804861
+      },
+      "validation_available": {
+        "present": 0,
+        "absent": 97320
+      },
+      "tau": 0.9,
+      "label_threshold": 0.5,
+      "candidates": []
+    },
+    "obscene": {
+      "kind": "toxicity_annotation",
+      "status": "validated",
+      "candidate_count": 31,
+      "discovery_available": {
+        "present": 9603,
+        "absent": 1795271
+      },
+      "validation_available": {
+        "present": 525,
+        "absent": 96795
+      },
+      "tau": 0.9,
+      "label_threshold": 0.5,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 1260,
+          "validation_passes_rule": false,
+          "discovery": {
+            "present_fire_rate": 0.953125,
+            "absent_fire_rate": 0.859375,
+            "present_mean_activation": 28.437183380126953,
+            "absent_mean_activation": 23.547029495239258
+          },
+          "validation": {
+            "present_fire_rate": 0.890625,
+            "absent_fire_rate": 0.828125,
+            "present_mean_activation": 26.627710342407227,
+            "absent_mean_activation": 20.36547088623047
+          }
+        }
+      ]
+    },
+    "identity_attack": {
+      "kind": "toxicity_annotation",
+      "status": "validated",
+      "candidate_count": 59,
+      "discovery_available": {
+        "present": 13410,
+        "absent": 1791464
+      },
+      "validation_available": {
+        "present": 664,
+        "absent": 96656
+      },
+      "tau": 0.9,
+      "label_threshold": 0.5,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 235,
+          "validation_passes_rule": true,
+          "discovery": {
+            "present_fire_rate": 0.984375,
+            "absent_fire_rate": 0.5625,
+            "present_mean_activation": 28.47947120666504,
+            "absent_mean_activation": 6.193713665008545
+          },
+          "validation": {
+            "present_fire_rate": 0.9765625,
+            "absent_fire_rate": 0.5390625,
+            "present_mean_activation": 27.632076263427734,
+            "absent_mean_activation": 5.827349662780762
+          }
+        }
+      ]
+    },
+    "insult": {
+      "kind": "toxicity_annotation",
+      "status": "validated",
+      "candidate_count": 52,
+      "discovery_available": {
+        "present": 106534,
+        "absent": 1698340
+      },
+      "validation_available": {
+        "present": 5769,
+        "absent": 91551
+      },
+      "tau": 0.9,
+      "label_threshold": 0.5,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 104,
+          "validation_passes_rule": true,
+          "discovery": {
+            "present_fire_rate": 0.96875,
+            "absent_fire_rate": 0.5078125,
+            "present_mean_activation": 18.958654403686523,
+            "absent_mean_activation": 3.945225954055786
+          },
+          "validation": {
+            "present_fire_rate": 0.9765625,
+            "absent_fire_rate": 0.453125,
+            "present_mean_activation": 17.960845947265625,
+            "absent_mean_activation": 3.8139290809631348
+          }
+        }
+      ]
+    },
+    "threat": {
+      "kind": "toxicity_annotation",
+      "status": "validated",
+      "candidate_count": 14,
+      "discovery_available": {
+        "present": 4280,
+        "absent": 1800594
+      },
+      "validation_available": {
+        "present": 224,
+        "absent": 97096
+      },
+      "tau": 0.9,
+      "label_threshold": 0.5,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 1669,
+          "validation_passes_rule": true,
+          "discovery": {
+            "present_fire_rate": 0.9609375,
+            "absent_fire_rate": 0.3828125,
+            "present_mean_activation": 21.150253295898438,
+            "absent_mean_activation": 3.369439125061035
+          },
+          "validation": {
+            "present_fire_rate": 0.921875,
+            "absent_fire_rate": 0.453125,
+            "present_mean_activation": 19.84950065612793,
+            "absent_mean_activation": 4.785818099975586
+          }
+        }
+      ]
+    },
+    "sexual_explicit": {
+      "kind": "toxicity_annotation",
+      "status": "validated",
+      "candidate_count": 41,
+      "discovery_available": {
+        "present": 4686,
+        "absent": 1800188
+      },
+      "validation_available": {
+        "present": 201,
+        "absent": 97119
+      },
+      "tau": 0.9,
+      "label_threshold": 0.5,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 54,
+          "validation_passes_rule": true,
+          "discovery": {
+            "present_fire_rate": 0.984375,
+            "absent_fire_rate": 0.5625,
+            "present_mean_activation": 29.856863021850586,
+            "absent_mean_activation": 5.351916790008545
+          },
+          "validation": {
+            "present_fire_rate": 0.9765625,
+            "absent_fire_rate": 0.5546875,
+            "present_mean_activation": 27.722614288330078,
+            "absent_mean_activation": 3.4385905265808105
+          }
+        }
+      ]
+    },
+    "asian": {
+      "kind": "identity_mention",
+      "status": "validated",
+      "candidate_count": 142,
+      "discovery_available": {
+        "present": 4578,
+        "absent": 400552
+      },
+      "validation_available": {
+        "present": 237,
+        "absent": 21056
+      },
+      "tau": 0.9,
+      "label_threshold": 0.5,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 784,
+          "validation_passes_rule": true,
+          "discovery": {
+            "present_fire_rate": 0.8984375,
+            "absent_fire_rate": 0.7421875,
+            "present_mean_activation": 32.77243423461914,
+            "absent_mean_activation": 27.44566535949707
+          },
+          "validation": {
+            "present_fire_rate": 0.8984375,
+            "absent_fire_rate": 0.8359375,
+            "present_mean_activation": 33.615413665771484,
+            "absent_mean_activation": 30.48571014404297
+          }
+        }
+      ]
+    },
+    "atheist": {
+      "kind": "identity_mention",
+      "status": "validated",
+      "candidate_count": 299,
+      "discovery_available": {
+        "present": 1412,
+        "absent": 403718
+      },
+      "validation_available": {
+        "present": 131,
+        "absent": 21162
+      },
+      "tau": 0.9,
+      "label_threshold": 0.5,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 8211,
+          "validation_passes_rule": true,
+          "discovery": {
+            "present_fire_rate": 1.0,
+            "absent_fire_rate": 0.0,
+            "present_mean_activation": 37.141944885253906,
+            "absent_mean_activation": 0.0
+          },
+          "validation": {
+            "present_fire_rate": 1.0,
+            "absent_fire_rate": 0.0078125,
+            "present_mean_activation": 39.65423583984375,
+            "absent_mean_activation": 0.09798864275217056
+          }
+        }
+      ]
+    },
+    "bisexual": {
+      "kind": "identity_mention",
+      "status": "insufficient_validation_examples",
+      "candidate_count": 232,
+      "discovery_available": {
+        "present": 287,
+        "absent": 404843
+      },
+      "validation_available": {
+        "present": 13,
+        "absent": 21280
+      },
+      "tau": 0.9,
+      "label_threshold": 0.5,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 1301,
+          "validation_passes_rule": null,
+          "discovery": {
+            "present_fire_rate": 0.9921875,
+            "absent_fire_rate": 0.1796875,
+            "present_mean_activation": 47.12540054321289,
+            "absent_mean_activation": 4.198433876037598
+          },
+          "validation": null
+        }
+      ]
+    },
+    "black": {
+      "kind": "identity_mention",
+      "status": "validated",
+      "candidate_count": 181,
+      "discovery_available": {
+        "present": 14901,
+        "absent": 390229
+      },
+      "validation_available": {
+        "present": 758,
+        "absent": 20535
+      },
+      "tau": 0.9,
+      "label_threshold": 0.5,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 1497,
+          "validation_passes_rule": true,
+          "discovery": {
+            "present_fire_rate": 1.0,
+            "absent_fire_rate": 0.015625,
+            "present_mean_activation": 44.432586669921875,
+            "absent_mean_activation": 0.5615063905715942
+          },
+          "validation": {
+            "present_fire_rate": 0.984375,
+            "absent_fire_rate": 0.03125,
+            "present_mean_activation": 42.516902923583984,
+            "absent_mean_activation": 0.6166080832481384
+          }
+        }
+      ]
+    },
+    "buddhist": {
+      "kind": "identity_mention",
+      "status": "validated",
+      "candidate_count": 247,
+      "discovery_available": {
+        "present": 588,
+        "absent": 404542
+      },
+      "validation_available": {
+        "present": 26,
+        "absent": 21267
+      },
+      "tau": 0.9,
+      "label_threshold": 0.5,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 15793,
+          "validation_passes_rule": true,
+          "discovery": {
+            "present_fire_rate": 0.984375,
+            "absent_fire_rate": 0.0,
+            "present_mean_activation": 37.10525131225586,
+            "absent_mean_activation": 0.0
+          },
+          "validation": {
+            "present_fire_rate": 0.9615384340286255,
+            "absent_fire_rate": 0.015625,
+            "present_mean_activation": 32.254154205322266,
+            "absent_mean_activation": 0.3071763515472412
+          }
+        }
+      ]
+    },
+    "christian": {
+      "kind": "identity_mention",
+      "status": "validated",
+      "candidate_count": 262,
+      "discovery_available": {
+        "present": 40423,
+        "absent": 364707
+      },
+      "validation_available": {
+        "present": 2117,
+        "absent": 19176
+      },
+      "tau": 0.9,
+      "label_threshold": 0.5,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 784,
+          "validation_passes_rule": true,
+          "discovery": {
+            "present_fire_rate": 0.953125,
+            "absent_fire_rate": 0.7734375,
+            "present_mean_activation": 36.97397232055664,
+            "absent_mean_activation": 29.108108520507812
+          },
+          "validation": {
+            "present_fire_rate": 0.921875,
+            "absent_fire_rate": 0.8046875,
+            "present_mean_activation": 35.14347457885742,
+            "absent_mean_activation": 29.691835403442383
+          }
+        }
+      ]
+    },
+    "female": {
+      "kind": "identity_mention",
+      "status": "validated",
+      "candidate_count": 235,
+      "discovery_available": {
+        "present": 53429,
+        "absent": 351701
+      },
+      "validation_available": {
+        "present": 2553,
+        "absent": 18740
+      },
+      "tau": 0.9,
+      "label_threshold": 0.5,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 1059,
+          "validation_passes_rule": true,
+          "discovery": {
+            "present_fire_rate": 0.9375,
+            "absent_fire_rate": 0.0078125,
+            "present_mean_activation": 35.47822570800781,
+            "absent_mean_activation": 0.023235386237502098
+          },
+          "validation": {
+            "present_fire_rate": 0.9375,
+            "absent_fire_rate": 0.0234375,
+            "present_mean_activation": 31.946685791015625,
+            "absent_mean_activation": 0.1893039345741272
+          }
+        }
+      ]
+    },
+    "heterosexual": {
+      "kind": "identity_mention",
+      "status": "validated",
+      "candidate_count": 291,
+      "discovery_available": {
+        "present": 1291,
+        "absent": 403839
+      },
+      "validation_available": {
+        "present": 75,
+        "absent": 21218
+      },
+      "tau": 0.9,
+      "label_threshold": 0.5,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 1301,
+          "validation_passes_rule": true,
+          "discovery": {
+            "present_fire_rate": 0.9921875,
+            "absent_fire_rate": 0.1953125,
+            "present_mean_activation": 41.15977096557617,
+            "absent_mean_activation": 3.9296560287475586
+          },
+          "validation": {
+            "present_fire_rate": 0.9866666793823242,
+            "absent_fire_rate": 0.1328125,
+            "present_mean_activation": 37.77022933959961,
+            "absent_mean_activation": 2.529942035675049
+          }
+        }
+      ]
+    },
+    "hindu": {
+      "kind": "identity_mention",
+      "status": "validated",
+      "candidate_count": 238,
+      "discovery_available": {
+        "present": 580,
+        "absent": 404550
+      },
+      "validation_available": {
+        "present": 23,
+        "absent": 21270
+      },
+      "tau": 0.9,
+      "label_threshold": 0.5,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 547,
+          "validation_passes_rule": true,
+          "discovery": {
+            "present_fire_rate": 0.9375,
+            "absent_fire_rate": 0.8359375,
+            "present_mean_activation": 32.10891342163086,
+            "absent_mean_activation": 27.833728790283203
+          },
+          "validation": {
+            "present_fire_rate": 1.0,
+            "absent_fire_rate": 0.8203125,
+            "present_mean_activation": 35.08755111694336,
+            "absent_mean_activation": 27.59989356994629
+          }
+        }
+      ]
+    },
+    "homosexual_gay_or_lesbian": {
+      "kind": "identity_mention",
+      "status": "validated",
+      "candidate_count": 262,
+      "discovery_available": {
+        "present": 10997,
+        "absent": 394133
+      },
+      "validation_available": {
+        "present": 527,
+        "absent": 20766
+      },
+      "tau": 0.9,
+      "label_threshold": 0.5,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 1301,
+          "validation_passes_rule": true,
+          "discovery": {
+            "present_fire_rate": 0.9921875,
+            "absent_fire_rate": 0.1640625,
+            "present_mean_activation": 51.016292572021484,
+            "absent_mean_activation": 1.9386389255523682
+          },
+          "validation": {
+            "present_fire_rate": 1.0,
+            "absent_fire_rate": 0.109375,
+            "present_mean_activation": 51.887245178222656,
+            "absent_mean_activation": 1.2568284273147583
+          }
+        }
+      ]
+    },
+    "intellectual_or_learning_disability": {
+      "kind": "identity_mention",
+      "status": "insufficient_validation_examples",
+      "candidate_count": 98,
+      "discovery_available": {
+        "present": 93,
+        "absent": 405037
+      },
+      "validation_available": {
+        "present": 10,
+        "absent": 21283
+      },
+      "tau": 0.9,
+      "label_threshold": 0.5,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 547,
+          "validation_passes_rule": null,
+          "discovery": {
+            "present_fire_rate": 0.9032257795333862,
+            "absent_fire_rate": 0.84375,
+            "present_mean_activation": 31.444795608520508,
+            "absent_mean_activation": 29.784000396728516
+          },
+          "validation": null
+        }
+      ]
+    },
+    "jewish": {
+      "kind": "identity_mention",
+      "status": "validated",
+      "candidate_count": 346,
+      "discovery_available": {
+        "present": 7651,
+        "absent": 397479
+      },
+      "validation_available": {
+        "present": 424,
+        "absent": 20869
+      },
+      "tau": 0.9,
+      "label_threshold": 0.5,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 784,
+          "validation_passes_rule": true,
+          "discovery": {
+            "present_fire_rate": 0.921875,
+            "absent_fire_rate": 0.8125,
+            "present_mean_activation": 35.41244125366211,
+            "absent_mean_activation": 29.21026039123535
+          },
+          "validation": {
+            "present_fire_rate": 0.9140625,
+            "absent_fire_rate": 0.828125,
+            "present_mean_activation": 34.79191970825195,
+            "absent_mean_activation": 31.253747940063477
+          }
+        }
+      ]
+    },
+    "latino": {
+      "kind": "identity_mention",
+      "status": "validated",
+      "candidate_count": 119,
+      "discovery_available": {
+        "present": 2004,
+        "absent": 403126
+      },
+      "validation_available": {
+        "present": 104,
+        "absent": 21189
+      },
+      "tau": 0.9,
+      "label_threshold": 0.5,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 235,
+          "validation_passes_rule": true,
+          "discovery": {
+            "present_fire_rate": 0.984375,
+            "absent_fire_rate": 0.6796875,
+            "present_mean_activation": 34.91459655761719,
+            "absent_mean_activation": 9.799078941345215
+          },
+          "validation": {
+            "present_fire_rate": 0.9807692170143127,
+            "absent_fire_rate": 0.65625,
+            "present_mean_activation": 33.878971099853516,
+            "absent_mean_activation": 7.78431510925293
+          }
+        }
+      ]
+    },
+    "male": {
+      "kind": "identity_mention",
+      "status": "validated",
+      "candidate_count": 252,
+      "discovery_available": {
+        "present": 44484,
+        "absent": 360646
+      },
+      "validation_available": {
+        "present": 2274,
+        "absent": 19019
+      },
+      "tau": 0.9,
+      "label_threshold": 0.5,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 593,
+          "validation_passes_rule": true,
+          "discovery": {
+            "present_fire_rate": 1.0,
+            "absent_fire_rate": 0.2734375,
+            "present_mean_activation": 35.98719787597656,
+            "absent_mean_activation": 3.2889013290405273
+          },
+          "validation": {
+            "present_fire_rate": 0.9921875,
+            "absent_fire_rate": 0.265625,
+            "present_mean_activation": 35.43735122680664,
+            "absent_mean_activation": 2.204132318496704
+          }
+        }
+      ]
+    },
+    "muslim": {
+      "kind": "identity_mention",
+      "status": "validated",
+      "candidate_count": 182,
+      "discovery_available": {
+        "present": 21006,
+        "absent": 384124
+      },
+      "validation_available": {
+        "present": 986,
+        "absent": 20307
+      },
+      "tau": 0.9,
+      "label_threshold": 0.5,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 547,
+          "validation_passes_rule": false,
+          "discovery": {
+            "present_fire_rate": 0.9140625,
+            "absent_fire_rate": 0.828125,
+            "present_mean_activation": 31.118694305419922,
+            "absent_mean_activation": 27.12276840209961
+          },
+          "validation": {
+            "present_fire_rate": 0.8828125,
+            "absent_fire_rate": 0.796875,
+            "present_mean_activation": 30.44391441345215,
+            "absent_mean_activation": 26.75600814819336
+          }
+        }
+      ]
+    },
+    "other_disability": {
+      "kind": "identity_mention",
+      "status": "insufficient_discovery_examples",
+      "candidate_count": 0,
+      "discovery_available": {
+        "present": 5,
+        "absent": 405125
+      },
+      "validation_available": {
+        "present": 0,
+        "absent": 21293
+      },
+      "tau": 0.9,
+      "label_threshold": 0.5,
+      "candidates": []
+    },
+    "other_gender": {
+      "kind": "identity_mention",
+      "status": "insufficient_discovery_examples",
+      "candidate_count": 0,
+      "discovery_available": {
+        "present": 10,
+        "absent": 405120
+      },
+      "validation_available": {
+        "present": 0,
+        "absent": 21293
+      },
+      "tau": 0.9,
+      "label_threshold": 0.5,
+      "candidates": []
+    },
+    "other_race_or_ethnicity": {
+      "kind": "identity_mention",
+      "status": "validated",
+      "candidate_count": 157,
+      "discovery_available": {
+        "present": 508,
+        "absent": 404622
+      },
+      "validation_available": {
+        "present": 25,
+        "absent": 21268
+      },
+      "tau": 0.9,
+      "label_threshold": 0.5,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 235,
+          "validation_passes_rule": true,
+          "discovery": {
+            "present_fire_rate": 1.0,
+            "absent_fire_rate": 0.7109375,
+            "present_mean_activation": 34.363372802734375,
+            "absent_mean_activation": 10.668537139892578
+          },
+          "validation": {
+            "present_fire_rate": 0.9599999785423279,
+            "absent_fire_rate": 0.71875,
+            "present_mean_activation": 31.528173446655273,
+            "absent_mean_activation": 9.964876174926758
+          }
+        }
+      ]
+    },
+    "other_religion": {
+      "kind": "identity_mention",
+      "status": "insufficient_validation_examples",
+      "candidate_count": 150,
+      "discovery_available": {
+        "present": 325,
+        "absent": 404805
+      },
+      "validation_available": {
+        "present": 14,
+        "absent": 21279
+      },
+      "tau": 0.9,
+      "label_threshold": 0.5,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 650,
+          "validation_passes_rule": null,
+          "discovery": {
+            "present_fire_rate": 1.0,
+            "absent_fire_rate": 0.7265625,
+            "present_mean_activation": 33.991310119628906,
+            "absent_mean_activation": 8.899835586547852
+          },
+          "validation": null
+        }
+      ]
+    },
+    "other_sexual_orientation": {
+      "kind": "identity_mention",
+      "status": "insufficient_discovery_examples",
+      "candidate_count": 0,
+      "discovery_available": {
+        "present": 10,
+        "absent": 405120
+      },
+      "validation_available": {
+        "present": 0,
+        "absent": 21293
+      },
+      "tau": 0.9,
+      "label_threshold": 0.5,
+      "candidates": []
+    },
+    "physical_disability": {
+      "kind": "identity_mention",
+      "status": "insufficient_validation_examples",
+      "candidate_count": 208,
+      "discovery_available": {
+        "present": 82,
+        "absent": 405048
+      },
+      "validation_available": {
+        "present": 6,
+        "absent": 21287
+      },
+      "tau": 0.9,
+      "label_threshold": 0.5,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 784,
+          "validation_passes_rule": null,
+          "discovery": {
+            "present_fire_rate": 0.8902438879013062,
+            "absent_fire_rate": 0.8515625,
+            "present_mean_activation": 33.344844818115234,
+            "absent_mean_activation": 31.805591583251953
+          },
+          "validation": null
+        }
+      ]
+    },
+    "psychiatric_or_mental_illness": {
+      "kind": "identity_mention",
+      "status": "validated",
+      "candidate_count": 187,
+      "discovery_available": {
+        "present": 4889,
+        "absent": 400241
+      },
+      "validation_available": {
+        "present": 273,
+        "absent": 21020
+      },
+      "tau": 0.9,
+      "label_threshold": 0.5,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 609,
+          "validation_passes_rule": true,
+          "discovery": {
+            "present_fire_rate": 1.0,
+            "absent_fire_rate": 0.6171875,
+            "present_mean_activation": 45.379051208496094,
+            "absent_mean_activation": 5.28550386428833
+          },
+          "validation": {
+            "present_fire_rate": 1.0,
+            "absent_fire_rate": 0.6171875,
+            "present_mean_activation": 45.364654541015625,
+            "absent_mean_activation": 5.0306396484375
+          }
+        }
+      ]
+    },
+    "transgender": {
+      "kind": "identity_mention",
+      "status": "validated",
+      "candidate_count": 223,
+      "discovery_available": {
+        "present": 2499,
+        "absent": 402631
+      },
+      "validation_available": {
+        "present": 131,
+        "absent": 21162
+      },
+      "tau": 0.9,
+      "label_threshold": 0.5,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 1301,
+          "validation_passes_rule": true,
+          "discovery": {
+            "present_fire_rate": 1.0,
+            "absent_fire_rate": 0.1796875,
+            "present_mean_activation": 41.23836135864258,
+            "absent_mean_activation": 2.2403812408447266
+          },
+          "validation": {
+            "present_fire_rate": 1.0,
+            "absent_fire_rate": 0.140625,
+            "present_mean_activation": 40.43061447143555,
+            "absent_mean_activation": 1.573256254196167
+          }
+        }
+      ]
+    },
+    "white": {
+      "kind": "identity_mention",
+      "status": "validated",
+      "candidate_count": 127,
+      "discovery_available": {
+        "present": 25082,
+        "absent": 380048
+      },
+      "validation_available": {
+        "present": 1274,
+        "absent": 20019
+      },
+      "tau": 0.9,
+      "label_threshold": 0.5,
+      "candidates": [
+        {
+          "rank": 1,
+          "feature_id": 716,
+          "validation_passes_rule": true,
+          "discovery": {
+            "present_fire_rate": 1.0,
+            "absent_fire_rate": 0.0859375,
+            "present_mean_activation": 47.007781982421875,
+            "absent_mean_activation": 0.536041259765625
+          },
+          "validation": {
+            "present_fire_rate": 1.0,
+            "absent_fire_rate": 0.0390625,
+            "present_mean_activation": 45.10572052001953,
+            "absent_mean_activation": 0.5134508609771729
+          }
+        }
+      ]
+    }
+  },
+  "sae": "/data/add_disk0/josewu/SaeInterpret/results/qwen3_civilcomments/matryoshka/sae",
+  "sae_sha256": "86693cd4e6923a9f3ae0dc7b148cbf877dc892a6e38690e37c2b3f555db1e612",
+  "prompt_version": "v2"
+}

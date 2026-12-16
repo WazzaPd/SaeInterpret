@@ -36,6 +36,8 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--llm-device", default="cuda:0")
     p.add_argument("--sae-device", default="cuda:1")
     p.add_argument("--prefetch-batches", type=int, default=2)
+    p.add_argument("--act-store-device", default="cpu",
+                   help="Device holding buffered activations; use the SAE GPU to avoid CPU round trips")
     p.add_argument("--checkpoints", type=int, default=8)
     p.add_argument("--resume-from-checkpoint", type=Path)
     return p
@@ -63,6 +65,23 @@ def _source_token_count(args: argparse.Namespace, hook_name: str,
         raise ValueError("Count manifest has no valid packed-token count")
     print(f"Reusing verified count: {count:,} packed tokens", flush=True)
     return count
+
+
+
+def validate_resume_settings(previous: dict, current: dict,
+                             checkpoint_config: dict) -> None:
+    """Allow execution tuning while preserving data, architecture and SGD batch size."""
+    runtime_keys = {"llm_device", "sae_device", "prefetch_batches",
+                    "store_batch_size_prompts", "act_store_device"}
+    previous = dict(previous)
+    # Older manifests omitted the SGD batch size; recover it from the checkpoint.
+    previous.setdefault("train_batch_size_tokens",
+                        checkpoint_config.get("train_batch_size_tokens"))
+    differences = sorted(key for key in previous.keys() | current.keys()
+                         if key not in runtime_keys
+                         and previous.get(key) != current.get(key))
+    if differences:
+        raise ValueError("Resume changes training settings: " + ", ".join(differences))
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -131,11 +150,18 @@ def main(argv: list[str] | None = None) -> None:
         "aux_loss_coefficient": 1.0,
         "llm_device": args.llm_device, "sae_device": args.sae_device,
         "prefetch_batches": args.prefetch_batches,
+        "store_batch_size_prompts": args.store_batch_size_prompts,
+        "train_batch_size_tokens": args.train_batch_size_tokens,
+        "act_store_device": args.act_store_device,
     }
     manifest_path = args.output / "civilcomments_manifest.json"
     if args.resume_from_checkpoint:
-        if not manifest_path.is_file() or json.loads(manifest_path.read_text()) != manifest:
-            raise ValueError("Resume settings differ from the original run")
+        if not manifest_path.is_file():
+            raise ValueError("Resume requires the original training manifest")
+        validate_resume_settings(
+            json.loads(manifest_path.read_text()), manifest,
+            json.loads((args.resume_from_checkpoint / "runner_cfg.json").read_text()),
+        )
     elif args.output.exists() and any(args.output.iterdir()):
         raise ValueError(f"Output is not empty: {args.output}")
 
@@ -172,7 +198,7 @@ def main(argv: list[str] | None = None) -> None:
         n_batches_for_norm_estimate=20, n_eval_batches=4,
         logger=LoggingConfig(log_to_wandb=False, wandb_log_frequency=20),
         device=args.sae_device, llm_device=args.llm_device,
-        act_store_device="cpu", prefetch_llm_batches=args.prefetch_batches,
+        act_store_device=args.act_store_device, prefetch_llm_batches=args.prefetch_batches,
         dtype="float32",
         model_from_pretrained_kwargs={"dtype": "bfloat16", "low_cpu_mem_usage": True},
         autocast_lm=False, seed=args.seed, n_checkpoints=args.checkpoints,
@@ -185,7 +211,14 @@ def main(argv: list[str] | None = None) -> None:
     args.output.mkdir(parents=True, exist_ok=True)
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
     print(json.dumps({"output": str(args.output), "settings": manifest}, indent=2), flush=True)
-    LanguageModelSAETrainingRunner(runner_config, override_dataset=dataset).run()
+    runner = LanguageModelSAETrainingRunner(runner_config, override_dataset=dataset)
+    if args.resume_from_checkpoint:
+        # SAE Lens 6.56.5 starts prefetching before restoring the dataset in
+        # run(), which races the generator during fast-forward. Restore it
+        # before the producer exists. The runner's later restore is a no-op
+        # because ActivationsStore only advances if its counter is behind.
+        runner.activations_store.load_from_checkpoint(args.resume_from_checkpoint)
+    runner.run()
     print(f"Saved Matryoshka SAE: {args.output}", flush=True)
 
 

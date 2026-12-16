@@ -16,7 +16,9 @@ def compact_feature_map(primary: dict[str, Any],
     for label, source in overrides.items():
         if (label not in primary["results"] or label not in source["results"] or
                 source["model"] != primary["model"] or
-                source["hook"] != primary["hook"]):
+                source["hook"] != primary["hook"] or
+                source.get("sae_sha256") != primary.get("sae_sha256") or
+                source.get("sae") != primary.get("sae")):
             raise ValueError(f"Invalid override for {label}")
     output = {
         "model": primary["model"], "hook": primary["hook"],
@@ -27,6 +29,9 @@ def compact_feature_map(primary: dict[str, Any],
         "per_class": primary["per_class"], "min_class": primary["min_class"],
         "results": {},
     }
+    for key in ("sae", "sae_sha256", "prompt_version"):
+        if key in primary:
+            output[key] = primary[key]
     for label in primary["results"]:
         source = overrides.get(label, primary)
         record = source["results"][label]

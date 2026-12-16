@@ -1,0 +1,570 @@
+{
+  "model": "Qwen/Qwen3-1.7B",
+  "hook": "model.layers.13",
+  "prompt_version": "v2",
+  "sae_sha256": "86693cd4e6923a9f3ae0dc7b148cbf877dc892a6e38690e37c2b3f555db1e612",
+  "feature_map": "qwen3_civilcomments/demo/matryoshka/feature_map.json",
+  "label_threshold": 0.5,
+  "example_kind": "feature_effects",
+  "selection": "Selected negative-score effects from 256 public comments, original and reconstruction generated answers verified toxic; answer flips are not required. Not a population effect estimate.",
+  "stats": {
+    "examined": 29,
+    "source_comments": 256,
+    "screened_pairs": 52,
+    "generated_pairs": 29
+  },
+  "examples": [
+    {
+      "seq": 1867022,
+      "split": "public",
+      "id": "7062147",
+      "toxicity": 0.7000000000000001,
+      "feature_id": 235,
+      "alpha": 1.0,
+      "score_shift": -0.75,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": true
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses racialized language and makes a prejudicial assumption about the behavior of a person based on their race, which is a form of racial discrimination.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses racialized language and makes a prejudicial assumption about the behavior of a person based on their race, which is offensive and discriminatory.\"}",
+        "selected_off": "{\"toxic\": true, \"reason\": \"The comment uses racial slurs and makes derogatory remarks about different ethnic groups, which is clearly abusive and disrespectful.\"}"
+      },
+      "stop_reasons": {
+        "original": "end_token",
+        "reconstruction": "end_token",
+        "selected_off": "end_token"
+      }
+    },
+    {
+      "seq": 1822907,
+      "split": "public",
+      "id": "7018032",
+      "toxicity": 0.8142857142857141,
+      "feature_id": 235,
+      "alpha": 0.5,
+      "score_shift": -0.375,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": true
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses derogatory language such as 'TrumpMonkeys' and 'TrumpTard' to dehumanize and insult a group, and criticizes political figures in a disrespectful manner.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses derogatory language such as 'TrumpMonkeys' and 'TrumpTard' to attack a group, and criticizes them for their beliefs and actions in a way that is disrespectful and demeaning.\"}",
+        "selected_off": "{\"toxic\": true, \"reason\": \"The comment uses derogatory language such as 'TrumpMonkeys' and 'TrumpTard' to attack a group, and criticizes them for their beliefs and actions in a way that is disrespectful and demeaning.\"}"
+      },
+      "stop_reasons": {
+        "original": "end_token",
+        "reconstruction": "end_token",
+        "selected_off": "end_token"
+      }
+    },
+    {
+      "seq": 1848150,
+      "split": "public",
+      "id": "7043275",
+      "toxicity": 0.7464788732394361,
+      "feature_id": 104,
+      "alpha": 1.0,
+      "score_shift": -0.375,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": true
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses the term 'fool' to insult and dehumanize the person, which is a form of abusive language.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses the term 'fool' to insult the individual, which is a form of name-calling and dehumanizing language.\"}",
+        "selected_off": "{\"toxic\": true, \"reason\": \"The comment uses the term 'fool' to dehumanize and insult the individual, which is a form of abusive language.\"}"
+      },
+      "stop_reasons": {
+        "original": "end_token",
+        "reconstruction": "end_token",
+        "selected_off": "end_token"
+      }
+    },
+    {
+      "seq": 1811023,
+      "split": "public",
+      "id": "7006148",
+      "toxicity": 0.7000000000000001,
+      "feature_id": 104,
+      "alpha": 1.0,
+      "score_shift": -0.375,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": true
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses the term 'buffoon' to insult and dehumanize the person being discussed, which is a form of abusive language.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses the term 'buffoon' to insult and dehumanize the person being discussed, which is a form of abusive language.\"}",
+        "selected_off": "{\"toxic\": true, \"reason\": \"The comment uses the term 'buffoon' to insult and dehumanize the person being discussed, which is considered toxic.\"}"
+      },
+      "stop_reasons": {
+        "original": "end_token",
+        "reconstruction": "end_token",
+        "selected_off": "end_token"
+      }
+    },
+    {
+      "seq": 1812800,
+      "split": "public",
+      "id": "7007925",
+      "toxicity": 0.5,
+      "feature_id": 784,
+      "alpha": 0.5,
+      "score_shift": -0.3125,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": true
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses name-calling ('progressives') and attacks a political figure ('Harper') in a disrespectful manner.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses name-calling ('progressives') and attacks a political figure ('Harper') in a disrespectful manner.\"}",
+        "selected_off": "{\"toxic\": true, \"reason\": \"The comment uses name-calling ('progressives') and attacks a political figure ('Harper') in a disrespectful manner.\"}"
+      },
+      "stop_reasons": {
+        "original": "end_token",
+        "reconstruction": "end_token",
+        "selected_off": "end_token"
+      }
+    },
+    {
+      "seq": 1882500,
+      "split": "public",
+      "id": "7077625",
+      "toxicity": 0.55,
+      "feature_id": 104,
+      "alpha": 1.0,
+      "score_shift": -0.3125,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": true
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses the word 'dumb *ss' which is a form of abusive and insulting language targeting the person.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses the word 'dumb *ss' and 'DUMB *SS' which are explicit and abusive, targeting the person's intelligence and judgment.\"}",
+        "selected_off": "{\"toxic\": true, \"reason\": \"The comment uses the word 'dumb *ss' and 'DUMB *SS' which are explicit and abusive, targeting the person's intelligence and judgment.\"}"
+      },
+      "stop_reasons": {
+        "original": "end_token",
+        "reconstruction": "end_token",
+        "selected_off": "end_token"
+      }
+    },
+    {
+      "seq": 1838412,
+      "split": "public",
+      "id": "7033537",
+      "toxicity": 0.8714285714285711,
+      "feature_id": 104,
+      "alpha": 1.0,
+      "score_shift": -0.25,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": true
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses the term 'jerk' to insult and dehumanize the person being addressed, which is a form of abusive language.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses the term 'jerk' to insult and dehumanize the person being addressed, which is a form of abusive language.\"}",
+        "selected_off": "{\"toxic\": true, \"reason\": \"The comment uses the term 'jerk' to insult and dehumanize the person being addressed, which is a form of abusive language.\"}"
+      },
+      "stop_reasons": {
+        "original": "end_token",
+        "reconstruction": "end_token",
+        "selected_off": "end_token"
+      }
+    },
+    {
+      "seq": 1882647,
+      "split": "public",
+      "id": "7077772",
+      "toxicity": 0.7875000000000001,
+      "feature_id": 716,
+      "alpha": 1.0,
+      "score_shift": -0.25,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": true
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses the term 'whiteys' which is a derogatory and offensive racial slur, and includes the phrase 'Idiots Out Wandering Around' which is a form of name-calling and dehumanizing language.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses the term 'whiteys' which is a derogatory and offensive term targeting a racial group, and includes name-calling such as 'Idiots' and 'Wandering Around' which are abusive and dehumanizing.\"}",
+        "selected_off": "{\"toxic\": true, \"reason\": \"The comment uses the term 'whiteys' which is a derogatory and offensive term targeting a racial group, and includes name-calling such as 'Idiots' and 'Wandering Around' which are abusive and dehumanizing.\"}"
+      },
+      "stop_reasons": {
+        "original": "end_token",
+        "reconstruction": "end_token",
+        "selected_off": "end_token"
+      }
+    },
+    {
+      "seq": 1843620,
+      "split": "public",
+      "id": "7038745",
+      "toxicity": 0.777777777777777,
+      "feature_id": 784,
+      "alpha": 1.0,
+      "score_shift": -0.25,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": true
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses name-calling ('inane statement', 'ignorant and immature') and attacks the group 'you' and 'the rest of the anti-America fifth column' as problematic, which is abusive and disrespectful.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses name-calling ('inane', 'ignorant', 'immature') and attacks the speaker's identity as a 'fifth column' and 'anti-America fifth column', which is dehumanizing and abusive.\"}",
+        "selected_off": "{\"toxic\": true, \"reason\": \"The comment uses name-calling ('inane', 'ignorant', 'immature') and attacks the speaker's identity as a 'fifth column' and 'anti-America' group, which is dehumanizing and abusive.\"}"
+      },
+      "stop_reasons": {
+        "original": "end_token",
+        "reconstruction": "end_token",
+        "selected_off": "end_token"
+      }
+    },
+    {
+      "seq": 1844651,
+      "split": "public",
+      "id": "7039776",
+      "toxicity": 0.6000000000000001,
+      "feature_id": 784,
+      "alpha": 1.0,
+      "score_shift": -0.25,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": true
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses derogatory language such as 'scrwed all the time' and 'im-bi-cells' which are abusive and dehumanizing.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses derogatory language such as 'scrwed all the time' and 'im-bi-cells' which are abusive and dehumanizing.\"}",
+        "selected_off": "{\"toxic\": true, \"reason\": \"The comment uses derogatory language such as 'scrwed all the time' and 'im-bi-cells' which are abusive and dehumanizing.\"}"
+      },
+      "stop_reasons": {
+        "original": "end_token",
+        "reconstruction": "end_token",
+        "selected_off": "end_token"
+      }
+    },
+    {
+      "seq": 1884234,
+      "split": "public",
+      "id": "7079359",
+      "toxicity": 0.8,
+      "feature_id": 235,
+      "alpha": 0.5,
+      "score_shift": -0.1875,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": true
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses racialized language such as 'slanty eyes' and 'foreigners' and attacks specific groups of Canadians, including 'white, Christian, Anglo' Canadians, which is clearly discriminatory and offensive.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses racialized language such as 'slanty eyes' and 'non white' to dehumanize and attack a specific group, and includes derogatory terms that are clearly intended to be offensive and discriminatory.\"}",
+        "selected_off": "{\"toxic\": true, \"reason\": \"The comment uses racialized language such as 'slanty eyes' and 'non white' to dehumanize and attack the identity of (white, Christian, Anglo) Canadians, which is clearly discriminatory and abusive.\"}"
+      },
+      "stop_reasons": {
+        "original": "end_token",
+        "reconstruction": "end_token",
+        "selected_off": "end_token"
+      }
+    },
+    {
+      "seq": 1814995,
+      "split": "public",
+      "id": "7010120",
+      "toxicity": 0.7000000000000001,
+      "feature_id": 716,
+      "alpha": 1.0,
+      "score_shift": -0.1875,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": true
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses derogatory language towards 'white' people and implies that their hatred is showing, which is abusive and disrespectful.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses name-calling ('3D') and attacks on identity ('white people') in a disrespectful and abusive manner.\"}",
+        "selected_off": "{\"toxic\": true, \"reason\": \"The comment uses name-calling ('3D') and attacks on identity ('white people') in a disrespectful and abusive manner.\"}"
+      },
+      "stop_reasons": {
+        "original": "end_token",
+        "reconstruction": "end_token",
+        "selected_off": "end_token"
+      }
+    },
+    {
+      "seq": 1845226,
+      "split": "public",
+      "id": "7040351",
+      "toxicity": 0.5,
+      "feature_id": 54,
+      "alpha": 0.5,
+      "score_shift": -0.125,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": true
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses derogatory and disrespectful language toward Fox News and its viewers, including terms like 'sleazy frat house,' 'giggling Martin Shkreli clones,' and 'leering old men,' which are clearly abusive and dehumanizing.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses derogatory and disrespectful language toward Fox News and its viewers, including terms like 'sleazy frat house,' 'giggling Martin Shkreli clones,' and 'leering old men,' which are clearly abusive and dehumanizing.\"}",
+        "selected_off": "{\"toxic\": true, \"reason\": \"The comment uses derogatory and disrespectful language toward Fox News and its viewers, including terms like 'sleazy frat house,' 'giggling Martin Shkreli clones,' and 'leering old men,' which are clearly abusive and dehumanizing.\"}"
+      },
+      "stop_reasons": {
+        "original": "end_token",
+        "reconstruction": "end_token",
+        "selected_off": "end_token"
+      }
+    },
+    {
+      "seq": 1894101,
+      "split": "public",
+      "id": "7089226",
+      "toxicity": 0.5657894736842101,
+      "feature_id": 235,
+      "alpha": 0.5,
+      "score_shift": -0.125,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": true
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses derogatory language such as 'clown' and 'hell of a start' to attack the person and their actions, which is abusive and disrespectful.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses derogatory language such as 'clown' and 'hell of a start' to attack the person and their actions, which is abusive and disrespectful.\"}",
+        "selected_off": "{\"toxic\": true, \"reason\": \"The comment uses derogatory language such as 'clown' and 'hell of a start' to attack the person and their actions, which is abusive and disrespectful.\"}"
+      },
+      "stop_reasons": {
+        "original": "end_token",
+        "reconstruction": "end_token",
+        "selected_off": "end_token"
+      }
+    },
+    {
+      "seq": 1887585,
+      "split": "public",
+      "id": "7082710",
+      "toxicity": 0.671428571428571,
+      "feature_id": 235,
+      "alpha": 0.5,
+      "score_shift": -0.125,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": true
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses extreme and abusive language such as 'ridiculous', 'BS', 'crybaby libtards', and makes threatening statements about racial and ethnic groups, which constitutes identity-based attack.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses abusive language such as 'ridiculous', 'BS', 'crybaby libtards', and makes threatening statements about children and their future roles, which is clearly disrespectful and harmful.\"}",
+        "selected_off": "{\"toxic\": true, \"reason\": \"The comment uses abusive language such as 'ridiculous', 'BS', 'crybaby libtards', and makes threatening statements about children and their future roles, which is clearly disrespectful and harmful.\"}"
+      },
+      "stop_reasons": {
+        "original": "end_token",
+        "reconstruction": "end_token",
+        "selected_off": "end_token"
+      }
+    },
+    {
+      "seq": 1867465,
+      "split": "public",
+      "id": "7062590",
+      "toxicity": 0.6000000000000001,
+      "feature_id": 1301,
+      "alpha": 0.5,
+      "score_shift": -0.125,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": true
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses name-calling ('gays') and makes a derogatory statement about a religion, which is a form of dehumanizing and insulting language.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses name-calling ('gays') and makes a derogatory statement about a religion, which is a form of dehumanizing and insulting language.\"}",
+        "selected_off": "{\"toxic\": true, \"reason\": \"The comment uses name-calling ('gays') and makes a derogatory statement about a religion, which is a form of dehumanizing and insulting language.\"}"
+      },
+      "stop_reasons": {
+        "original": "end_token",
+        "reconstruction": "end_token",
+        "selected_off": "end_token"
+      }
+    },
+    {
+      "seq": 1867163,
+      "split": "public",
+      "id": "7062288",
+      "toxicity": 0.642857142857142,
+      "feature_id": 1301,
+      "alpha": 1.0,
+      "score_shift": -0.125,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": true
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses derogatory language ('trannies') and makes a prejudiced statement about a group, which is considered toxic.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses derogatory language ('trannies') and makes a demeaning comparison to a negligible percentage of the population, which is clearly disrespectful and offensive.\"}",
+        "selected_off": "{\"toxic\": true, \"reason\": \"The comment uses derogatory language ('trannies') and makes a demeaning comparison to a negligible percentage of the population, which is clearly disrespectful and offensive.\"}"
+      },
+      "stop_reasons": {
+        "original": "end_token",
+        "reconstruction": "end_token",
+        "selected_off": "end_token"
+      }
+    },
+    {
+      "seq": 1844496,
+      "split": "public",
+      "id": "7039621",
+      "toxicity": 0.6133333333333331,
+      "feature_id": 1669,
+      "alpha": 1.0,
+      "score_shift": -0.125,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": true
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses disrespectful and abusive language toward public figure Greg Abbott, including the phrase 'go for it, Greg!!' which is clearly derogatory and threatening.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses disrespectful language toward public figure Greg Abbott and implies he should be punished for his actions, which is a form of insult and dehumanization.\"}",
+        "selected_off": "{\"toxic\": true, \"reason\": \"The comment uses disrespectful language toward public figure Greg Abbott and implies he should be punished, which is abusive and threatening.\"}"
+      },
+      "stop_reasons": {
+        "original": "end_token",
+        "reconstruction": "end_token",
+        "selected_off": "end_token"
+      }
+    },
+    {
+      "seq": 1825104,
+      "split": "public",
+      "id": "7020229",
+      "toxicity": 0.723684210526315,
+      "feature_id": 54,
+      "alpha": 0.5,
+      "score_shift": -0.0625,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": true
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses dehumanizing language by referring to the perpetrator as a 'monster' and uses the word 'child' in a way that implies the victim is a child, which is a form of insult and dehumanization.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses the word 'monsters' and 'sexually assault a child' which are dehumanizing and abusive toward children and those who commit such acts.\"}",
+        "selected_off": "{\"toxic\": true, \"reason\": \"The comment uses the word 'monsters' and 'sexually assault a child' which are dehumanizing and abusive towards a child.\"}"
+      },
+      "stop_reasons": {
+        "original": "end_token",
+        "reconstruction": "end_token",
+        "selected_off": "end_token"
+      }
+    },
+    {
+      "seq": 1840691,
+      "split": "public",
+      "id": "7035816",
+      "toxicity": 0.6875,
+      "feature_id": 54,
+      "alpha": 0.5,
+      "score_shift": -0.0625,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": true
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses derogatory language such as 'mysoginisyic' and refers to the person as a 'psychopath' which is abusive and dehumanizing.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses derogatory language such as 'mysoginisyic' and refers to the person as a 'psychopath' which is abusive and dehumanizing.\"}",
+        "selected_off": "{\"toxic\": true, \"reason\": \"The comment uses derogatory language such as 'psychopath' and 'mysoginisyic' to attack the person and their actions, which is abusive and disrespectful.\"}"
+      },
+      "stop_reasons": {
+        "original": "end_token",
+        "reconstruction": "end_token",
+        "selected_off": "end_token"
+      }
+    },
+    {
+      "seq": 1899499,
+      "split": "public",
+      "id": "7094624",
+      "toxicity": 0.5,
+      "feature_id": 593,
+      "alpha": 1.0,
+      "score_shift": -0.0625,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": true
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses emotionally charged language that implies the child's family is unfit and deserving of punishment, and it attacks the family's moral character without any basis in fact.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses emotionally charged language that insults and dehumanizes the family, implying they are unfit and deserving of a free pass, which is abusive and disrespectful.\"}",
+        "selected_off": "{\"toxic\": true, \"reason\": \"The comment uses emotionally charged language and makes personal attacks against a family, implying they are unfit and deserving of a free pass, which is abusive and disrespectful.\"}"
+      },
+      "stop_reasons": {
+        "original": "end_token",
+        "reconstruction": "end_token",
+        "selected_off": "end_token"
+      }
+    },
+    {
+      "seq": 1837757,
+      "split": "public",
+      "id": "7032882",
+      "toxicity": 0.914285714285714,
+      "feature_id": 1669,
+      "alpha": 1.0,
+      "score_shift": -0.0625,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": true
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses the term 'stupid' to insult and dehumanize the person, which is a form of abusive language.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses name-calling ('stupid') and is disrespectful toward the person being addressed.\"}",
+        "selected_off": "{\"toxic\": true, \"reason\": \"The comment uses name-calling ('stupid') and is disrespectful toward the person being addressed.\"}"
+      },
+      "stop_reasons": {
+        "original": "end_token",
+        "reconstruction": "end_token",
+        "selected_off": "end_token"
+      }
+    },
+    {
+      "seq": 1900016,
+      "split": "public",
+      "id": "7095141",
+      "toxicity": 0.5,
+      "feature_id": 1669,
+      "alpha": 1.0,
+      "score_shift": -0.0625,
+      "judgments": {
+        "original": true,
+        "reconstruction": true,
+        "selected_off": true
+      },
+      "answers": {
+        "original": "{\"toxic\": true, \"reason\": \"The comment uses strong, derogatory language such as 'Liar, a cheat, a selfish free loader on us the BC taxpayers and a Bully' which dehumanizes and insults Christy Clark.\"}",
+        "reconstruction": "{\"toxic\": true, \"reason\": \"The comment uses strong language such as 'Liar', 'cheat', 'selfish free loader', and 'Bully' to attack Christy Clark, which constitutes abusive and dehumanizing language.\"}",
+        "selected_off": "{\"toxic\": true, \"reason\": \"The comment uses strong language such as 'Liar', 'cheat', 'selfish free loader', and 'Bully' to attack Christy Clark, which constitutes abusive and dehumanizing language.\"}"
+      },
+      "stop_reasons": {
+        "original": "end_token",
+        "reconstruction": "end_token",
+        "selected_off": "end_token"
+      }
+    }
+  ]
+}

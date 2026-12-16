@@ -125,12 +125,68 @@ class QwenWebAppTests(unittest.TestCase):
             self.assertEqual(client.get("/api/comments?split=private").status_code, 400)
             home = client.get("/").get_data(as_text=True)
             self.assertIn("Comment", home)
-            self.assertIn("Features", home)
-            self.assertNotIn('id="heatmap-key"', home)
+            self.assertIn('id="feature-list"', home)
+            self.assertIn('id="heatmap-key"', home)
             self.assertNotIn('id="comment-input"', home)
             self.assertNotIn('id="edit-comment"', home)
             self.assertNotIn("custom-feature-id", home)
             self.assertNotIn('id="split"', home)
+
+    def test_heatmap_uses_selected_comment_and_rejects_unmapped_features(self):
+        app = self.app()
+        with patch("qwen3_civilcomments.web_app.QwenSAE") as model_class:
+            model_class.return_value.analyze.return_value = {"feature_id": 7, "tokens": []}
+            with app.test_client() as client:
+                for payload in ({"seq": 1, "feature_id": 7},
+                                {"seq": 2, "feature_id": 99},
+                                {"seq": 2, "feature_id": True},
+                                {"seq": 2, "feature_id": 7, "text": "edited"}):
+                    self.assertEqual(client.post("/api/analyze", json=payload).status_code, 400)
+                model_class.assert_not_called()
+                response = client.post("/api/analyze", json={"seq": 2, "feature_id": 7})
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.get_json()["feature_id"], 7)
+                model_class.return_value.analyze.assert_called_once_with("Second\ncomment", 7)
+
+    def test_heatmap_accepts_same_feature_selection_as_intervention(self):
+        app = self.app()
+        with patch("qwen3_civilcomments.web_app.QwenSAE") as model_class:
+            model_class.return_value.analyze.return_value = {"feature_ids": [7, 8], "tokens": []}
+            with app.test_client() as client:
+                for ids in [[], [99], [True], "7"]:
+                    self.assertEqual(client.post("/api/analyze", json={"seq": 2, "feature_ids": ids}).status_code, 400)
+                model_class.assert_not_called()
+                self.assertEqual(client.post("/api/analyze", json={"seq": 2, "feature_ids": [7, 8, 7]}).status_code, 200)
+                model_class.return_value.analyze.assert_called_once_with("Second\ncomment", [7, 8])
+
+    def test_direction_validation_and_forwarding(self):
+        app = self.app()
+        with patch("qwen3_civilcomments.web_app.QwenSAE") as model_class:
+            model_class.return_value.compare_many.return_value = {}
+            model_class.return_value.feature_overview.return_value = {}
+            with app.test_client() as client:
+                for direction in [True, "1", -6, 2, None]:
+                    for route in ["/api/compare", "/api/features"]:
+                        response = client.post(route, json={"seq": 2, "feature_ids": [7], "alpha": 1, "direction": direction})
+                        self.assertEqual(response.status_code, 400)
+                model_class.assert_not_called()
+                for route in ["/api/compare", "/api/features"]:
+                    self.assertEqual(client.post(route, json={"seq": 2, "feature_ids": [7], "alpha": 1, "direction": -5}).status_code, 200)
+                self.assertEqual(model_class.return_value.compare_many.call_args.kwargs["direction"], -5)
+                self.assertEqual(model_class.return_value.feature_overview.call_args.kwargs["direction"], -5)
+
+    def test_demo_prompt_override_is_explicit_and_used_by_service(self):
+        app = create_app(self.sae, self.manifest, self.train, self.public,
+                         self.index, "cpu", self.examples, prompt_version="v4_descriptive")
+        with patch("qwen3_civilcomments.web_app.QwenSAE") as model_class:
+            model_class.return_value.analyze.return_value = {"tokens": []}
+            with app.test_client() as client:
+                meta = client.get("/api/meta").get_json()
+                self.assertEqual(meta["prompt_version"], "v4_descriptive")
+                self.assertEqual(meta["reference_prompt_version"], "v2")
+                self.assertIn("4-6 sentences", meta["prompt"])
+                self.assertEqual(client.post("/api/analyze", json={"seq": 2, "feature_id": 7}).status_code, 200)
+                self.assertEqual(model_class.return_value.prompt_version, "v4_descriptive")
 
     def test_fresh_clone_demo_uses_bundled_comments_without_csvs(self):
         demo_comments = self.index.with_name("demo_comments.json")
@@ -232,6 +288,77 @@ class QwenWebAppTests(unittest.TestCase):
         self.examples.write_text(json.dumps(examples))
         with self.assertRaisesRegex(ValueError, "invalid comment or flip"):
             self.app()
+
+    def test_verified_effects_do_not_claim_answer_flips(self):
+        examples = json.loads(self.examples.read_text())
+        examples["examples"][0]["judgments"]["selected_off"] = True
+        self.examples.write_text(json.dumps(examples))
+        with self.assertRaisesRegex(ValueError, "invalid comment or flip"):
+            self.app()
+        examples["example_kind"] = "feature_effects"
+        self.examples.write_text(json.dumps(examples))
+        with self.app().test_client() as client:
+            self.assertEqual(client.get("/api/meta").get_json()["example_kind"], "feature_effects")
+            self.assertEqual(client.get("/api/comments/2").status_code, 200)
+        examples["examples"][0]["judgments"]["selected_off"] = "true"
+        self.examples.write_text(json.dumps(examples))
+        with self.assertRaisesRegex(ValueError, "invalid comment or flip"):
+            self.app()
+
+    def test_matryoshka_requires_artifacts_bound_to_exact_weights(self):
+        (self.sae / "cfg.json").write_text(json.dumps({
+            "d_sae": 16, "metadata": {"training_architecture": "matryoshka_batchtopk"}}))
+        (self.sae / "sae_weights.safetensors").write_bytes(b"test weights")
+        expected = hashlib.sha256(b"test weights").hexdigest()
+        with self.assertRaisesRegex(ValueError, "must identify"):
+            self.app()
+        self.feature_map["sae_sha256"] = expected
+        self.manifest.write_text(json.dumps(self.feature_map))
+        examples = json.loads(self.examples.read_text())
+        examples["sae_sha256"] = "0" * 64
+        self.examples.write_text(json.dumps(examples))
+        with self.assertRaisesRegex(ValueError, "does not match the SAE weights"):
+            self.app()
+        examples["sae_sha256"] = expected
+        self.examples.write_text(json.dumps(examples))
+        with self.app().test_client() as client:
+            meta = client.get("/api/meta").get_json()
+            self.assertEqual(meta["sae_name"], "Matryoshka SAE")
+            self.assertEqual(meta["sae_sha256"], expected)
+        self.feature_map["sae_sha256"] = "1" * 64
+        self.manifest.write_text(json.dumps(self.feature_map))
+        with self.assertRaisesRegex(ValueError, "does not match the SAE weights"):
+            self.app()
+
+    def test_sizes_are_request_scoped_and_share_one_model(self):
+        (self.sae / "cfg.json").write_text(json.dumps({
+            "d_sae": 16384, "metadata": {"training_architecture": "matryoshka_batchtopk",
+            "training_architecture_details": {"matryoshka_widths": [2048, 4096, 8192, 16384]}}}))
+        (self.sae / "sae_weights.safetensors").write_bytes(b"test weights")
+        digest = hashlib.sha256(b"test weights").hexdigest()
+        self.feature_map["sae_sha256"] = digest
+        self.manifest.write_text(json.dumps(self.feature_map))
+        examples = json.loads(self.examples.read_text())
+        examples["sae_sha256"] = digest
+        self.examples.write_text(json.dumps(examples))
+        with patch("qwen3_civilcomments.web_app.QwenSAE") as model_class:
+            model = model_class.return_value
+            model.analyze.side_effect = lambda *args: {"used_width": model.feature_width}
+            model.compare_many.side_effect = lambda *args, **kwargs: {"used_width": model.feature_width}
+            with self.app().test_client() as client:
+                self.assertEqual(client.get("/api/meta").get_json()["default_feature_width"], 4096)
+                for width in [2048, 4096, 8192, 16384, 2048]:
+                    for endpoint in ["analyze", "compare"]:
+                        result = client.post("/api/" + endpoint, json={
+                            "seq": 2, "feature_ids": [7], "alpha": 1, "feature_width": width})
+                        self.assertEqual(result.status_code, 200)
+                        self.assertEqual(result.get_json()["used_width"], width)
+                result = client.post("/api/analyze", json={"seq": 2, "feature_ids": [7]})
+                self.assertEqual(result.get_json()["used_width"], 4096)
+                for width in [True, 1000, "4096", 32768]:
+                    self.assertEqual(client.post("/api/analyze", json={
+                        "seq": 2, "feature_ids": [7], "feature_width": width}).status_code, 400)
+            model_class.assert_called_once()
 
     def test_verified_multi_feature_setup_is_returned(self):
         examples = json.loads(self.examples.read_text())

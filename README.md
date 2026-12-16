@@ -18,9 +18,22 @@ On Windows PowerShell, activate the environment with `.venv\Scripts\Activate.ps1
 
 The default device is a CUDA GPU if available, otherwise CPU (slower). Use `--device cpu` to force CPU. The first model request downloads `Qwen/Qwen3-1.7B` from Hugging Face, so an internet connection is needed. The download command gets the [trained demo SAE weights](https://github.com/WazzaPd/SaeInterpret/releases/tag/demo-sae-v1) and checks their SHA-256 hashes. The [23 demo comments](qwen3_civilcomments/demo_comments.json) and [website source](qwen3_civilcomments/web/) are included in the clone; the full CivilComments CSVs are unnecessary for the demo.
 
+## Current local model
+
+The completed **Matryoshka SAE** is now the preferred local model when its weights
+and matching demo bundle are installed. It reduced reconstruction error by 54%
+and full-strength prediction divergence by 88% on the matched public-data check.
+See the [analysis](qwen3_civilcomments/MATRYOSHKA_ANALYSIS.md). The page identifies
+the loaded SAE and distinguishes feature-score changes from answer flips.
+
+Use `python -m qwen3_civilcomments.web_app --profile standard` to run the earlier
+demo, or `--profile matryoshka` to require the new model. Fresh clones following
+the download instructions above still use the published standard-SAE release;
+the Matryoshka weights have not been published in that release.
+
 ## About the project
 
-This repository studies how sparse autoencoder (SAE) features affect toxicity judgments. The main experiment uses a frozen Qwen3-1.7B model and a trained **standard ReLU SAE** on CivilComments. A separate Matryoshka follow-up is included. GPT-2 was an earlier pilot.
+This repository studies how sparse autoencoder (SAE) features affect toxicity judgments. The main experiment uses a frozen Qwen3-1.7B model and a trained **standard ReLU SAE** on CivilComments. The completed Matryoshka follow-up is now preferred for local reconstruction fidelity. GPT-2 was an earlier pilot.
 
 ## Start here
 

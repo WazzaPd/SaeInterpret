@@ -1,5 +1,7 @@
 # Qwen3-1.7B CivilComments SAE: public-data analysis
 
+This page records the standard SAE results. See the [completed Matryoshka comparison](MATRYOSHKA_ANALYSIS.md) for the 2026-12-12 follow-up and current local website selection.
+
 Run completed on 2026-12-10. The SAE was trained on all packed tokens from
 `train.csv`, without labels, at `model.layers.13`. Its final inference weights
 are in `results/qwen3_civilcomments/sae/sae_weights.safetensors`. The analyses

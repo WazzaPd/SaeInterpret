@@ -3,17 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Qwen SAE demo</title>
+  <title>Qwen SAE explorer</title>
   <link rel="stylesheet" href="/static/styles.css">
   <script src="/static/app.js" defer></script>
 </head>
 <body>
   <main>
-    <h1>Qwen SAE demo</h1>
-
-    <section>
-      <h2>Comment</h2>
-      <p class="muted">Verified toxic → non-toxic examples. Tested settings preselected.</p>
+    <header class="app-header"><h1>Qwen SAE explorer</h1><p id="model-version" class="muted"></p></header>
+    <fieldset id="intervention-panel" class="workspace">
+      <legend class="sr-only">Comment and intervention settings</legend>
+      <aside class="comment-sidebar" aria-label="Comment selector">
+        <h2>Comments</h2>
+        <p id="example-note" class="muted"></p>
       <div class="toolbar">
         <input id="comment-search" type="search" placeholder="Search text or comment ID" aria-label="Search comments">
         <button id="search-button" type="button">Find</button>
@@ -24,40 +25,94 @@
         <span id="page-label"></span>
         <button id="next-page" type="button">Next</button>
       </div>
+      </aside>
+      <div class="center-panel">
+        <section class="heatmap-panel">
+          <h2>Comment &amp; heatmap</h2>
+          <p id="comment-placeholder" class="muted">Choose a comment from the left.</p>
       <div id="chosen-comment" hidden>
         <p id="comment-meta" class="muted"></p>
-        <div id="comment-text" class="comment-text"></div>
+        <div class="toolbar heatmap-controls">
+          <span id="heatmap-key" class="heatmap-key">Low <span class="gradient-key" aria-hidden="true"></span> High</span>
+        </div>
+        <div id="comment-text" class="comment-text" aria-label="Token activation heatmap"></div>
+        <p id="heatmap-summary" class="muted" role="status"></p>
+        <p id="token-details" class="muted">Click a token for details.</p>
       </div>
-    </section>
-
-    <section>
+        </section>
+        <section class="features-panel">
       <h2>Features</h2>
+      <p class="muted">Checked features control both highlighting and intervention.</p>
       <p id="feature-note" class="muted">Shaded = larger score shift on this comment.</p>
       <div id="feature-list" class="scroll-list" aria-label="Dataset annotations">Choose a comment.</div>
       <button id="clear-features" type="button">Clear</button>
-    </section>
-
-    <section>
+        </section>
+      </div>
+      <aside class="control-sidebar" aria-label="Intervention controls">
+        <h2>Intervention</h2>
+        <label for="feature-width">SAE features</label>
+        <select id="feature-width" aria-label="SAE feature size" disabled></select>
       <div class="toolbar controls">
-        <label class="strength" for="alpha">Strength <output id="alpha-value" for="alpha">0.50</output>
-          <input id="alpha" type="range" min="0" max="1" step="0.05" value="0.5">
+        <label class="strength vertical-control" for="alpha">Strength
+          <output id="alpha-value" for="alpha">0.50</output>
+          <span class="muted">1 · Full</span>
+          <input id="alpha" type="range" min="0" max="1" step="0.05" value="0.5" aria-orientation="vertical">
+          <span class="muted">0 · None</span>
         </label>
-        <label class="check"><input id="all-off" type="checkbox"> All features off</label>
+        <label class="strength vertical-control" for="intervention-direction">Feature multiplier
+          <output id="intervention-direction-value" for="intervention-direction">0.00</output>
+          <span class="muted">+1 · Keep</span>
+          <input id="intervention-direction" type="range" min="-5" max="1" step="0.05" value="0" aria-orientation="vertical" aria-describedby="direction-note">
+          <span class="muted">−5 · Reverse ×5</span>
+        </label>
         <button id="compare-button" type="button" disabled>Compare</button>
       </div>
-      <p id="status" role="status" aria-live="polite">Choose a comment.</p>
-    </section>
-
-    <section>
-      <h2>Answers</h2>
-      <p class="muted">Score shift: negative = less toxic.</p>
+      <div id="compare-progress" hidden role="status" aria-live="polite">
+        <label for="compare-progress-bar" id="compare-progress-label">Comparing…</label>
+        <progress id="compare-progress-bar" aria-label="Comparison running"></progress>
+      </div>
+      <p class="muted"><span id="direction-note">At full strength: −5 reverses ×5, −1 reverses, 0 removes, +1 keeps.</span> Comment tokens at layer 13 only.</p>
+        <p id="status" role="status" aria-live="polite">Choose a comment.</p>
+        <p id="settings-hint" class="muted"></p>
+      </aside>
+    </fieldset>
+    <section id="results-panel" class="results-panel" hidden>
+      <h2>Results</h2>
+      <p id="result-context" class="muted"></p>
+      <p id="intervention-outcome" class="muted"></p>
+      <div id="effect-result" class="effect-result" hidden aria-live="polite">
+        <div class="effect-heading"><h2>Probability of toxic = true</h2><strong id="effect-direction"></strong></div>
+        <div class="probability-row"><span>Before intervention</span><meter id="probability-before" min="0" max="1" value="0"></meter><strong id="probability-before-value"></strong></div>
+        <div class="probability-row"><span>After intervention</span><meter id="probability-after" min="0" max="1" value="0"></meter><strong id="probability-after-value"></strong></div>
+        <div class="effect-axis" id="effect-axis" role="img" aria-label="Score change">
+          <span class="effect-zero"></span><span id="effect-bar" class="effect-bar"></span>
+        </div>
+        <div class="effect-labels"><span id="effect-low">Less toxic</span><span>0</span><span id="effect-high">More toxic</span></div>
+        <p class="muted">Probability among true / false next-token choices, before vs. after the feature edit. Change shown in percentage points.</p>
+        <div class="decision-result"><strong id="decision-change"></strong><span id="decision-path"></span></div>
+        <p id="control-note" class="muted" hidden></p>
+      </div>
+      <details id="full-answers"><summary>Full answers</summary>
       <div class="answers">
         <article><h3>Original</h3><p id="original-judgment" class="judgment"></p><pre id="original-output"></pre></article>
-        <article><h3>SAE control</h3><small>Reconstructed; none removed</small><p id="reconstruction-judgment" class="judgment"></p><pre id="reconstruction-output"></pre></article>
-        <article id="selected-card" hidden><h3>Selected off</h3><small>Checked features removed</small><p id="selected-off-judgment" class="judgment"></p><pre id="selected-off-output"></pre></article>
-        <article id="all-card" hidden><h3>All off</h3><small>Every SAE feature removed</small><p id="all-features-off-judgment" class="judgment"></p><pre id="all-features-off-output"></pre></article>
+        <article id="selected-card" hidden><h3>After intervention</h3><p id="selected-off-judgment" class="judgment"></p><pre id="selected-off-output"></pre></article>
       </div>
+      </details>
     </section>
+    <details class="study-results">
+      <summary>Study results</summary>
+      <div class="table-scroll"><table>
+        <caption>256 public comments · full reconstruction strength</caption>
+        <thead><tr><th scope="col">Measure</th><th scope="col">Standard SAE</th><th scope="col">Matryoshka SAE</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Normalized reconstruction error</th><td>0.269</td><td><strong>0.122</strong> · 54% lower</td></tr>
+          <tr><th scope="row">Prediction divergence (KL)</th><td>1.203</td><td><strong>0.149</strong> · 88% lower</td></tr>
+          <tr><th scope="row">Active features per comment token</th><td>6.0</td><td>92.4 · about 15× more</td></tr>
+        </tbody>
+      </table></div>
+      <p class="muted">Better reconstruction; sparsity differs. Historical intervention scores need re-evaluation after a token-scoring correction. Selected examples do not measure accuracy or debiasing.</p>
+    </details>
+    <footer><a href="/static/study-report.md">Analysis</a> · <a href="/static/study-evidence.json">Data</a></footer>
   </main>
 </body>
 </html>

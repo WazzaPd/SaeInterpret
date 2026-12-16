@@ -1,10 +1,10 @@
 # Project report and reproduction
 
-The main report is a [Google Doc](https://docs.google.com/document/d/1Sj-v1rQRxX2DgRNOBbDTIXUlVXF3R8lRBZMJ31ji8YY/edit). It focuses on the completed **Qwen3-1.7B standard ReLU SAE**. We did **not** train a Matryoshka SAE; comparing that architecture is future work. GPT-2 is an initial pilot: it struggled to understand the comments and give nuanced answers, with near-chance toxicity scores.
+The main report is a [Google Doc](https://docs.google.com/document/d/1Sj-v1rQRxX2DgRNOBbDTIXUlVXF3R8lRBZMJ31ji8YY/edit). It focuses on the completed **Qwen3-1.7B standard ReLU SAE**. That report is the earlier standard-SAE snapshot. A Matryoshka SAE subsequently completed on 2026-12-12; its [comparison and website update](../../qwen3_civilcomments/MATRYOSHKA_ANALYSIS.md) and [saved evidence](matryoshka_evidence.json) are recorded separately here. The Google Doc has not been revised in this update. GPT-2 is an initial pilot: it struggled to understand the comments and give nuanced answers, with near-chance toxicity scores.
 
 ## Code source and project work
 
-The team reports that this code was written from scratch with ChatGPT assistance. There is no external starter repository. The methodological starting point is [DeBiasLens, section 3](https://arxiv.org/html/2602.24014#S3), adapted from vision-language models to an autoregressive text model. We follow its feature-probing logic, but use a standard SAE rather than its Matryoshka training objective.
+The team reports that this code was written from scratch with ChatGPT assistance. There is no external starter repository. The methodological starting point is [DeBiasLens, section 3](https://arxiv.org/html/2602.24014#S3), adapted from vision-language models to an autoregressive text model. The original report follows its feature-probing logic with a standard SAE; the new follow-up also tests a Matryoshka training objective.
 
 Repository: [WazzaPd/SaeInterpret](https://github.com/WazzaPd/SaeInterpret). Libraries and model sources:
 

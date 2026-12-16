@@ -21,6 +21,7 @@ import torch
 from sae_interpret.civilcomments_eval import parse_alphas
 
 from .model import QwenSAE, prompt_tokens
+from .download_demo_sae import sha256
 
 
 def toxic_sample(index: Path, split: str, limit: int, seed: int,
@@ -218,6 +219,7 @@ def main(argv: list[str] | None = None) -> None:
     found, stats = search(service, comments, feature_ids, alphas, args.target,
                           args.max_edited_score, args.min_score_shift)
     result = {"model": service.model_name, "prompt_version": service.prompt_version,
+              "sae_sha256": sha256(args.sae / "sae_weights.safetensors"),
               "hook": service.hook_name, "feature_map": str(args.manifest.resolve()),
               "split": args.split, "label_threshold": args.label_threshold,
               "seed": args.seed, "sample_requested": args.sample,

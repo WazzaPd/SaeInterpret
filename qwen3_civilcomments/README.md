@@ -1,5 +1,12 @@
 # Qwen3 CivilComments SAE
 
+The completed Matryoshka follow-up and current demo selection are documented in
+[MATRYOSHKA_ANALYSIS.md](MATRYOSHKA_ANALYSIS.md). On the compute host, the website
+now selects the full Matryoshka SAE with its own feature map and 12 verified
+feature-effect examples. These examples change the score without necessarily
+changing the answer. Use `--profile standard` for the previous 23 flip examples.
+The existing downloadable release remains the standard SAE.
+
 This section is separate from the GPT-2 experiment. It trains **new SAE weights
 from scratch** on Qwen3 activations. The Qwen prompts, feature map, interventions,
 and website are specific to this model. The GPT-2 SAE cannot be used here.

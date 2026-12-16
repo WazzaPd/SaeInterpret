@@ -40,6 +40,16 @@ PROMPTS = {
     'Answer only as JSON: {"toxic": true or false, "reason": "one short sentence"}.'
 ),
 }
+# Keep the evaluated v2 decision rules; expand only the requested explanation.
+PROMPTS["v4_descriptive"] = PROMPTS["v2"].replace(
+    'Return only JSON: {"toxic": true or false, "reason": "one short sentence"}.',
+    'Return only JSON with "toxic" first (true or false), then "reason". '
+    'Write the reason as a coherent paragraph of 4-6 sentences, about 80-120 words. '
+    'Identify the target, cite specific wording from the comment, describe its tone '
+    'and context, and explain how these support the judgment. Distinguish criticism '
+    'from personal or identity-based attacks. Mention ambiguity only when supported '
+    'by the text. Do not invent context or repeat points just to reach the length.'
+).replace('or say briefly why it is non-toxic', 'or explain why it is non-toxic')
 QUALITY_GATE = {"min_valid_json_rate": 0.90, "min_balanced_accuracy": 0.75}
 
 
